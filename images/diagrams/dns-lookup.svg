@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 590" role="img"><title>dns-lookup</title><rect width="100%" height="100%" fill="#ffffff"/><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10" fill="none" stroke="#245c74"/></marker></defs>
+<rect x="10.0" y="10" width="180" height="44" rx="8" fill="#e1f3f1" stroke="#245c74"/>
+<text x="100.0" y="37" text-anchor="middle" font-family="sans-serif" font-size="17" fill="#183f53">Client</text>
+<path d="M100.0 55 V580" stroke="#a6b8c2" stroke-dasharray="5 6"/>
+<rect x="195.0" y="10" width="180" height="44" rx="8" fill="#e1f3f1" stroke="#245c74"/>
+<text x="285.0" y="37" text-anchor="middle" font-family="sans-serif" font-size="17" fill="#183f53">Resolver</text>
+<path d="M285.0 55 V580" stroke="#a6b8c2" stroke-dasharray="5 6"/>
+<rect x="380.0" y="10" width="180" height="44" rx="8" fill="#e1f3f1" stroke="#245c74"/>
+<text x="470.0" y="37" text-anchor="middle" font-family="sans-serif" font-size="17" fill="#183f53">Root</text>
+<path d="M470.0 55 V580" stroke="#a6b8c2" stroke-dasharray="5 6"/>
+<rect x="565.0" y="10" width="180" height="44" rx="8" fill="#e1f3f1" stroke="#245c74"/>
+<text x="655.0" y="37" text-anchor="middle" font-family="sans-serif" font-size="17" fill="#183f53">TLD</text>
+<path d="M655.0 55 V580" stroke="#a6b8c2" stroke-dasharray="5 6"/>
+<rect x="750.0" y="10" width="180" height="44" rx="8" fill="#e1f3f1" stroke="#245c74"/>
+<text x="840.0" y="37" text-anchor="middle" font-family="sans-serif" font-size="17" fill="#183f53">Authority</text>
+<path d="M840.0 55 V580" stroke="#a6b8c2" stroke-dasharray="5 6"/>
+<path d="M100.0 109 H285.0" fill="none" stroke="#245c74" stroke-width="2" marker-end="url(#tip)"/>
+<text x="192.5" y="99" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#183f53">www.example.com?</text>
+<path d="M285.0 169 H470.0" fill="none" stroke="#245c74" stroke-width="2" marker-end="url(#tip)"/>
+<text x="377.5" y="159" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#183f53">com?</text>
+<path d="M470.0 229 H285.0" fill="none" stroke="#245c74" stroke-width="2" marker-end="url(#tip)"/>
+<text x="377.5" y="219" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#183f53">NS: com</text>
+<path d="M285.0 289 H655.0" fill="none" stroke="#245c74" stroke-width="2" marker-end="url(#tip)"/>
+<text x="470.0" y="279" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#183f53">example.com?</text>
+<path d="M655.0 349 H285.0" fill="none" stroke="#245c74" stroke-width="2" marker-end="url(#tip)"/>
+<text x="470.0" y="339" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#183f53">NS: example.com</text>
+<path d="M285.0 409 H840.0" fill="none" stroke="#245c74" stroke-width="2" marker-end="url(#tip)"/>
+<text x="562.5" y="399" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#183f53">www.example.com A?</text>
+<path d="M840.0 469 H285.0" fill="none" stroke="#245c74" stroke-width="2" marker-end="url(#tip)"/>
+<text x="562.5" y="459" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#183f53">A + TTL</text>
+<path d="M285.0 529 H100.0" fill="none" stroke="#245c74" stroke-width="2" marker-end="url(#tip)"/>
+<text x="192.5" y="519" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#183f53">A + TTL</text>
+</svg>
