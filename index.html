@@ -4,32 +4,32 @@
 <body><a class="skip" href="#book">Matnga o'tish</a>
 <header><a href="#book">Tarmoq qo'llanmasi</a><div class="controls"><nav class="languages" aria-label="Til"><a href="index.html" lang="uz" hreflang="uz" aria-current="page" aria-label="O'zbekcha">UZ</a><a href="en.html" lang="en" hreflang="en" aria-label="English">EN</a></nav>
 <a href="https://github.com/akarshiev/networking-handbook">GitHub</a></div></header>
-<div class="layout"><aside><nav aria-label="Mundarija"><b>Mundarija</b><a href="#linux">1. Linux, terminal va soketlar</a><a href="#models">2. Tarmoq modellari va manzillash</a><a href="#tcp">3. TCP va ishonchli uzatish</a><a href="#udp">4. UDP datagrammalari</a><a href="#dns">5. DNS va kesh</a><a href="#http">6. HTTP so'rovlari va javoblari</a><a href="#tls">7. TLS va HTTPS</a><a href="#rest">8. REST API</a><a href="#browser">9. Oddiy brauzer yaratish</a><a href="#quic">10. QUIC va HTTP/3</a><a href="#security">11. Tarmoq xavfsizligi</a><a href="#backend">12. Backend infratuzilmasi</a><a href="#journey">13. Foydalanuvchidan servergacha</a><a href="#build">14. Server va proxy qurish</a><a href="#realtime">15. Real vaqt tizimlari</a><a href="#wrk">16. wrk bilan yuklamani o'lchash</a></nav></aside>
-<main id="book"><h1>Tarmoq bo'yicha qaydlar</h1>
+<div class="layout"><aside><nav aria-label="Mundarija"><b>Mundarija</b><a href="#linux">1. Linux, terminal va socket</a><a href="#models">2. Client-server, P2P va IP manzillar</a><a href="#tcp">3. TCP va ishonchli uzatish</a><a href="#udp">4. UDP datagram qanday uzatiladi?</a><a href="#dns">5. DNS va cache</a><a href="#http">6. HTTP request va response</a><a href="#tls">7. TLS va HTTPS</a><a href="#rest">8. REST API</a><a href="#browser">9. Oddiy brauzer yaratish</a><a href="#quic">10. QUIC va HTTP/3</a><a href="#security">11. Tarmoq xavfsizligi</a><a href="#backend">12. Backend infratuzilmasi</a><a href="#journey">13. Foydalanuvchidan servergacha</a><a href="#build">14. Server va proxy qurish</a><a href="#realtime">15. Real vaqt tizimlari</a><a href="#wrk">16. wrk bilan yuklamani o'lchash</a></nav></aside>
+<main id="book"><h1>Networking bo'yicha qaydlar</h1>
 <p>Abdukarim Qarshiyev</p>
-<p>Sahifa so'rovini Linux jarayonidan backend xizmatigacha kuzatamiz. Har bir mavzuda inglizcha va o'zbekcha izoh bir xil paket, buyruq va chizmalar orqali tushuntiriladi.</p>
+<p>Brauzerda sahifa ochsangiz, request qayerga boradi va serverdan javob qanday keladi? Buni Linux'dagi socket'dan boshlab, backend service'gacha kuzatamiz. Buyruqlarni o'zingiz ishga tushirib, har bir bosqichda nima bo'lganini ko'rishingiz mumkin.</p>
 <h2>O'qish rejasi</h2>
 <ul>
-<li>Ulanishning ikki uchini aniqlang (1-2).</li>
+<li>Connection'ning ikki uchini aniqlang (1-2).</li>
 <li>Baytlarning brauzergacha yetib borishini kuzating (3-7).</li>
-<li>API javobini o'qing va redirect yo'lini kuzating (8-9).</li>
-<li>Transportlarni solishtiring va backend so'rovini kuzating (10-12).</li>
+<li>API response'ni o'qing va redirect qayerga olib borishini kuzating (8-9).</li>
+<li>Transport protokollarini solishtiring va backend'dagi request yo'lini kuzating (10-12).</li>
 <li>So'rovni kuzating, serverni quring, xizmatlarni ulang va natijani o'lchang (13-16).</li>
 </ul>
 <h2>Mashqlar</h2>
 <ul>
-<li>6-bo'limdagi lokal HTTP mashqini bajaring. Status qatori, sarlavhalar va javob tanasining birinchi baytini toping.</li>
+<li>6-bo'limdagi lokal HTTP mashqini bajaring. Status line, header'lar va body'ning birinchi baytini toping.</li>
 <li>TCP chizmasida uch bayt o'rniga besh bayt uzatilsa, ACK qiymatini hisoblang.</li>
 <li>5-bo'limda ikkita DNS javobi va ularning qolgan TTL qiymatini solishtiring.</li>
 </ul>
 <h2>Mundarija</h2>
 <ol>
-<li><a href="#linux">Linux, terminal va soketlar</a></li>
-<li><a href="#models">Tarmoq modellari va manzillash</a></li>
+<li><a href="#linux">Linux, terminal va socket</a></li>
+<li><a href="#models">Client-server, P2P va IP manzillar</a></li>
 <li><a href="#tcp">TCP va ishonchli uzatish</a></li>
-<li><a href="#udp">UDP datagrammalari</a></li>
-<li><a href="#dns">DNS va kesh</a></li>
-<li><a href="#http">HTTP so'rovlari va javoblari</a></li>
+<li><a href="#udp">UDP datagram qanday uzatiladi?</a></li>
+<li><a href="#dns">DNS va cache</a></li>
+<li><a href="#http">HTTP request va response</a></li>
 <li><a href="#tls">TLS va HTTPS</a></li>
 <li><a href="#rest">REST API</a></li>
 <li><a href="#browser">Oddiy brauzer yaratish</a></li>
@@ -41,8 +41,8 @@
 <li><a href="#realtime">Real vaqt tizimlari</a></li>
 <li><a href="#wrk">wrk bilan yuklamani o'lchash</a></li>
 </ol>
-<h2 id="linux">1. Linux, terminal va soketlar</h2>
-<p>Jarayon ochiq fayl, quvur va soketlarga fayl deskriptori deb ataladigan butun son orqali murojaat qiladi. Odatda 0 standart kirish, 1 standart chiqish, 2 esa xatolar oqimi. Quvur bir jarayon chiqishini boshqasining kirishiga ulaydi. TCP server tinglovchi soketni ochiq tutadi. Har bir muvaffaqiyatli <code>accept()</code> bitta ulanish uchun alohida deskriptor qaytaradi. Deskriptorlar yopilmay qolsa, xotira yetarli bo'lsa ham yangi ulanish ochilmay qolishi mumkin.</p>
+<h2 id="linux">1. Linux, terminal va socket</h2>
+<p>Linux har bir ochiq fayl, pipe yoki socket uchun process'ga bitta raqam beradi. Bu raqam <em>file descriptor</em> (FD) deyiladi. Shell'da odatda 0 - stdin, 1 - stdout, 2 - stderr. Pipe bir process'ning stdout'ini boshqasining stdin'iga ulaydi. TCP server yangi connection kutish uchun listening socket ochadi. Har bir muvaffaqiyatli <code>accept()</code> shu client bilan gaplashish uchun alohida FD qaytaradi. Server ishlatib bo'lgan FD'larni yopmasa, limitga yetib, yangi connection qabul qilolmay qoladi.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -53,46 +53,46 @@
 <tbody>
 <tr>
 <td><code>pwd</code>, <code>ls -l</code>, <code>cd</code></td>
-<td>Joriy katalog, fayl ruxsatlari va kataloglar bo'ylab yurish</td>
+<td>Lokal katalog, fayl ruxsatlari va kataloglar orasida o'tish</td>
 </tr>
 <tr>
 <td><code>less app.log</code>, <code>rg 'timeout' app.log</code></td>
-<td>Jurnalni o'qish va mos satrlarni topish</td>
+<td>Log faylini o'qish va kerakli satrni topish</td>
 </tr>
 <tr>
 <td><code>ss -ltn</code></td>
-<td>Tinglovchi TCP soketlar va port raqamlari</td>
+<td>Qaysi TCP socket qaysi portda connection kutayotganini ko'rish</td>
 </tr>
 <tr>
 <td><code>ls /proc/$$/fd</code>, <code>ulimit -n</code></td>
-<td>Shell deskriptorlari va amaldagi yumshoq chegara</td>
+<td>Shell ochgan file descriptor'lar va ular soni uchun soft limit</td>
 </tr>
 <tr>
 <td><code>ps -p $$</code>, <code>tmux ls</code></td>
-<td>Shell jarayoni va davom etayotgan terminal seanslari</td>
+<td>Shell process'i va mavjud tmux session'lar</td>
 </tr>
 </tbody>
 </table></div>
-<h2 id="models">2. Tarmoq modellari va manzillash</h2>
+<h2 id="models">2. Client-server, P2P va IP manzillar</h2>
 <p><img src="images/diagrams/client-server-peers.png" alt="Client-server va P2P topologiyalari" /></p>
-<p>Chapdagi rasmda har bir qurilma ma'lumotni serverdan oladi. O'ngda tugunlar o'zlarida bor qismlarni boshqalarga uzata oladi. Shu sababli bitta tugun ham mijoz, ham server vazifasini bajaradi. Aralash modelda tugunlar bir-birini markaziy katalog orqali topib, ma'lumotni bevosita almashishi mumkin.</p>
-<h3>Bitta paketdagi manzillar</h3>
-<p>OSI modelida bitlar jismoniy muhitdan o'tadi, kanal kadri keyingi tugunga yetadi, IP paket manzilni, transport sarlavhasi esa portni bildiradi. Seans, taqdimot va ilova vazifalari transportdan yuqorida joylashgan. Ethernet tarmog'ida ARP keyingi tugunning IPv4 manzili uchun MAC manzilini topadi. Boshqa tarmoqqa ketayotgan paket uchun bu odatda shlyuzning MAC manzilidir. DHCP IP manzil, prefiks, shlyuz va DNS sozlamalarini vaqtincha ajratishi mumkin. Statik sozlashda ular qo'lda beriladi.</p>
+<p>Chapdagi rasmda barcha qurilmalar faylni bitta serverdan oladi. O'ngdagi peer-to-peer (P2P) modelida esa faylning bir qismini olgan peer shu qismni boshqalarga ham yubora oladi. Ikkala usulni birga ishlatish mumkin: server peer'larni topishga yordam beradi, faylning o'zi esa ular orasida bevosita uzatiladi.</p>
+<h3>Frame va packet ichidagi manzillar</h3>
+<p>Ethernet orqali HTTP request yuborilganda har bir layer boshqa savolga javob beradi. Ethernet frame keyingi hop'ning MAC manziliga boradi. IP packet'da oxirgi host'ning IP manzili bor. TCP header'dagi port esa host ichidagi xizmatni tanlashga yordam beradi. IPv4 tarmog'ida keyingi hop'ning MAC manzilini ARP orqali topamiz. Masalan, server boshqa subnet'da bo'lsa, birinchi frame gateway'ga yuboriladi. Host IP manzil, prefix, gateway va DNS sozlamalarini DHCP orqali olishi yoki qo'lda sozlashi mumkin.</p>
 <pre><code class="language-text">Client                 NAT/PAT gateway          Server
 192.168.1.8:52101  -&gt;  203.0.113.7:61001  -&gt;  198.51.100.4:443
 </code></pre>
-<p>Operatsion tizim vaqtinchalik manba portini tanlaydi. TCP ulanishlarni ikkita IP manzil va ikkita port orqali ajratadi. PAT javob o'sha mijozga qaytishi uchun moslikni jadvalga yozadi. Port forwarding kiruvchi trafik uchun oldindan qoida belgilaydi, masalan tashqi 8443-portdan ichki xizmatning 443-portiga.</p>
-<h3>Keyingi tugunni tanlash</h3>
-<p><code>192.0.2.18/27</code> manzilida 27 bit tarmoq, besh bit host uchun ajratilgan. Subnet .0 dan .31 gacha (.0 tarmoq manzili, .31 IPv4 broadcast). .28 ga borishda host shu kanaldagi tugunning MAC manzilini topadi. .34 ga borishda marshrut jadvalini tekshiradi. Standart yo'l .1 orqali bo'lsa, .1 ning MAC manzilini topadi, paketning manzili esa .34 bo'lib qoladi. Ethernet switch VLAN ichida kadrni MAC bo'yicha, router esa subnetlar orasida paketni prefiks bo'yicha uzatadi.</p>
+<p>Misolda client vaqtinchalik port (<code>ephemeral port</code>) sifatida 52101 ni olgan. TCP har bir connection'ni to'rtta qiymat orqali taniydi: source IP, source port, destination IP va destination port. PAT gateway ichki manzil va portni tashqi manzil va portga almashtiradi. Javob kelganda uni qaysi client'ga berishni o'z jadvalidan topadi. Port forwarding'da esa moslikni oldindan beramiz: masalan, tashqaridan 8443-portga kelgan connection ichki serverning 443-portiga boradi.</p>
+<h3>Next hop qanday tanlanadi?</h3>
+<p><code>192.0.2.18/27</code> uchun birinchi 27 bit subnet'ni, qolgan 5 bit esa shu subnet ichidagi manzilni belgilaydi. Diapazon .0 dan .31 gacha: .0 - network address, .31 - broadcast address. .28 shu subnet'da, shuning uchun host ARP orqali bevosita .28 ning MAC manzilini topadi. .34 boshqa subnet'da. Agar routing table keyingi hop sifatida .1 ni ko'rsatsa, frame .1 ning MAC manziliga ketadi, lekin IP packet'da destination .34 bo'lib qoladi. Switch VLAN ichida MAC manzilga qarab, router esa subnetlar orasida IP prefix'ga qarab yo'l tanlaydi.</p>
 <pre><code class="language-python">from ipaddress import ip_interface, ip_address
 host = ip_interface(&quot;192.0.2.18/27&quot;)
 print(host.network, host.network.broadcast_address)  # 192.0.2.0/27 192.0.2.31
 print(ip_address(&quot;192.0.2.34&quot;) in host.network)     # False
 </code></pre>
 <h2 id="tcp">3. TCP va ishonchli uzatish</h2>
-<p><img src="images/diagrams/tcp-sequence.svg" alt="TCP ulanishi va yig'ma tasdiq" /></p>
+<p><img src="images/diagrams/tcp-sequence.svg" alt="TCP handshake va cumulative ACK" /></p>
 <p><a href="images/diagrams/tcp-sequence.excalidraw">TCP chizmasini tahrirlash</a></p>
-<p>TCP baytlarni tartiblangan oqim sifatida uzatadi. Chizmada SYN bitta ketma-ketlik raqamini egallaydi. 101 dan boshlangan uch bayt 101-103 o'rinlarini oladi. ACK 104 qabul qiluvchi keyingi baytni 104-raqam bilan kutayotganini anglatadi. Besh bayt uchun ACK 106 bo'lardi. Har bir yo'nalishning raqamlari alohida. FIN bir yo'nalishni tartibli yopadi, RST ulanishni uzadi.</p>
+<p>TCP ilovaga baytlarni yuborilgan tartibda beradi. Chizmada SYN bitta sequence number egallaydi. Keyingi uch baytning raqamlari 101, 102 va 103. Qabul qiluvchi <code>ACK 104</code> yuborganda, «103 gacha oldim, endi 104 ni kutyapman» degan bo'ladi. Uchta o'rniga beshta bayt kelsa, ACK 106 bo'ladi. Har bir tomon o'z sequence number'larini yuritadi. FIN yuborish yo'nalishini yopadi, RST esa connection'ni uzadi.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -102,72 +102,72 @@ print(ip_address(&quot;192.0.2.34&quot;) in host.network)     # False
 </thead>
 <tbody>
 <tr>
-<td>Sarlavha va nazorat yig'indisi</td>
-<td>Sarlavhada portlar, ketma-ketlik va ACK raqamlari, bayroqlar, qabul oynasi va nazorat yig'indisi bor. Nazorat yig'indisi uzatishdagi ko'plab tasodifiy xatolarni aniqlaydi.</td>
+<td>Header va checksum</td>
+<td>TCP header'da portlar, sequence number, acknowledgment number, flag'lar, receive window va checksum bor. Checksum uzatishda buzilgan segmentni aniqlashga yordam beradi.</td>
 </tr>
 <tr>
-<td>RTT va yo'qotish</td>
-<td>RTT borib qaytish vaqtini o'lchaydi. ACK kelish vaqti jo'natuvchiga yo'qolgan ma'lumotni qachon takrorlashni hisoblashda yordam beradi.</td>
+<td>RTT va packet loss</td>
+<td>Round-trip time (RTT) - ma'lumot jo'natilganidan uning ACK'i qaytguncha o'tgan vaqt. TCP qayta yuborish uchun timeout tanlashda RTT o'lchovlaridan foydalanadi.</td>
 </tr>
 <tr>
 <td>MTU, MSS, PMTUD</td>
-<td>MTU 1500 bo'lsa, IPv4 va TCP sarlavhalari 20 baytdan joy olganda 1460 bayt yuk sig'adi. Qo'shimcha maydonlar va tunnellar uni kamaytirishi mumkin. PMTUD yo'lga mos paket hajmini aniqlaydi.</td>
+<td>MTU 1500 bayt bo'lsin. IPv4 va TCP header'lari 20 baytdan olsa, bitta segmentga 1460 bayt payload sig'adi. Qo'shimcha header yoki tunnel bu hajmni kamaytiradi. Path MTU Discovery (PMTUD) butun yo'lga mos hajmni topishga yordam beradi.</td>
 </tr>
 <tr>
-<td>Buferlar va oqim nazorati</td>
-<td>Qabul oynasi yo'ldagi ma'lumotni qabul buferi sig'imiga mos cheklaydi. Sekin o'quvchi nol oynani e'lon qilishi mumkin.</td>
+<td>Buffer va flow control</td>
+<td>Qabul qiluvchi receive window orqali buffer'da qancha bo'sh joy borligini bildiradi. Ilova sekin o'qib, buffer to'lib qolsa, receive window nolga tushishi mumkin.</td>
 </tr>
 <tr>
-<td>Tirbandlik va sekin boshlash</td>
-<td>Tarmoqdagi tirbandlik oynasi ham yo'ldagi ma'lumotni cheklaydi. Slow start paytida ACK kelgani sari oyna tez kengayadi. Keyingi o'sish va yo'qotishga javob boshqaruv algoritmiga bog'liq.</td>
+<td>Congestion control va slow start</td>
+<td>Congestion window yuborilgan, ammo hali ACK kelmagan ma'lumot hajmini cheklaydi. Slow start paytida ACK kelgani sari bu limit tez o'sadi. Keyingi o'zgarishlar congestion control algoritmiga bog'liq.</td>
 </tr>
 <tr>
-<td>Oqim boshida kutish</td>
-<td>Oqimdagi yetishmagan bayt tiklanguncha undan keyingi baytlar ilovaga topshirilmaydi.</td>
+<td>Head-of-line blocking</td>
+<td>TCP stream'da bir bayt yetishmasa, undan keyingi baytlar allaqachon kelgan bo'lsa ham ilova ularni kutadi. Bu head-of-line blocking deyiladi.</td>
 </tr>
 <tr>
 <td>TCP Fast Open</td>
-<td>Ikki tomon ham qo'llasa, qayta ulanuvchi mijoz SYN bilan ma'lumot yuborishi mumkin. Ilova ilk ma'lumot takror kelishi ehtimolini hisobga olishi kerak.</td>
+<td>Ikkala tomon TCP Fast Open'ni qo'llasa, qayta ulanayotgan client SYN bilan birga data yuborishi mumkin. Ilova bu data takror kelishi mumkinligini hisobga olishi kerak.</td>
 </tr>
 </tbody>
 </table></div>
-<h3>Kichik xabarlar va kechiktirilgan ACK</h3>
-<p>Mijoz avval uzunlik maydonini, keyin ikki baytli buyruqni yozsin. TCP bu yozuvlarni bitta segmentga birlashtirishi yoki bo'lib yuborishi mumkin. Oldingi baytlar hali tasdiqlanmagan bo'lsa, Nagle algoritmi kichik yozuvni ushlab turishi mumkin. Qabul qiluvchi ham navbatdagi ma'lumotni yoki javob bilan birga yuborish imkonini kutib, ACK'ni qisqa muddatga kechiktiradi. Javob berish uchun buyruq to'liq kelishi kerak bo'lsa, ikki kutish qo'shilib ketadi. Avval buyruqni yaxlit yozib ko'ring. <code>TCP_NODELAY</code> tanlashdan oldin kechikish va segmentlar sonini solishtiring.</p>
-<h3>Ulanishlar navbati</h3>
-<p>Linux'da ulanish o'rnatilgach, ilova uni qabul qilguncha u tinglovchi soketning accept navbatida turishi mumkin. Qisqa yuklama paytida navbat o'ssa, yangi ulanishlar kelish tezligini ilovaning ularni qabul qilish tezligi bilan solishtiring. Uzunroq navbat qisqa yuklamani sig'diradi. Navbat uzluksiz o'ssa, sekin ishlayotgan bosqichni topish kerak. Hali yakunlanmagan kelishuvlar alohida hisobga olinadi.</p>
-<h2 id="udp">4. UDP datagrammalari</h2>
-<p>UDP xabar chegaralarini saqlaydi. Ikki marta yuborilgan xabar ikki datagramma bo'ladi. Har biri alohida yetib kelishi, kechikishi, takrorlanishi yoki yo'qolishi mumkin. Sarlavhada manba va manzil portlari, uzunlik va nazorat yig'indisi bor. Takrorlash, tartib yoki tirbandlikni boshqarish kerak bo'lsa, buni yuqori qatlam ta'minlaydi. DNS kichik so'rovlarda ko'pincha UDP ishlatadi. QUIC esa UDP ustida ishonchli oqimlar yaratadi.</p>
-<h2 id="dns">5. DNS va kesh</h2>
+<h3>Nagle's algorithm va delayed ACK</h3>
+<p>Client avval xabar uzunligini, keyin ikki baytli buyruqni yozdi deylik. Ikki marta yozish aynan ikkita TCP segment ketishini anglatmaydi. Nagle's algorithm oldingi baytlar uchun ACK kelguncha kichik yozuvni ushlab turishi mumkin. Qarshi tomon ham ACK'ni keyingi javob bilan birga yuborish uchun biroz kutishi mumkin. Bunga delayed ACK deyiladi. Agar javob buyruqning ikkinchi qismiga bog'liq bo'lsa, kutish cho'ziladi. Buyruqni yaxlit yozib ko'ring. Keyin <code>TCP_NODELAY</code> bilan va usiz latency hamda segmentlar sonini solishtiring.</p>
+<h3>Listening socket va accept queue</h3>
+<p>Linux'da TCP handshake tugashi bilan ilova connection'ni darrov qabul qilishi shart emas. U <code>accept()</code> chaqirilguncha accept queue'da kutishi mumkin. Bir paytda ko'p client kelganda kattaroq backlog qisqa yuklamani sig'diradi. Navbat doim o'sib borsa, server yangi connection'larni qanchalik tez qabul qilayotganini tekshiring. Handshake hali tugamagan connection'lar alohida hisoblanadi.</p>
+<h2 id="udp">4. UDP datagram qanday uzatiladi?</h2>
+<p>UDP har bir xabarni alohida datagram sifatida uzatadi. Ikkita datagram yuborsangiz, biri kelib, ikkinchisi yo'qolishi yoki kechikishi mumkin. UDP header'da source port, destination port, length va checksum bor. Ilovaga retry, tartib yoki congestion control kerak bo'lsa, bularni UDP ustidagi protokol ta'minlaydi. Masalan, DNS kichik request uchun ko'pincha UDP ishlatadi, QUIC esa UDP ustida ishonchli stream yaratadi.</p>
+<h2 id="dns">5. DNS va cache</h2>
 <p><img src="images/diagrams/dns-lookup.svg" alt="Resolver yo'llanmalar orqali javobni topadi" /></p>
 <p><a href="images/diagrams/dns-lookup.excalidraw">DNS chizmasini tahrirlash</a></p>
-<p>Mijoz rekursiv resolverdan yakuniy javob so'raydi. Kesh bo'sh bo'lsa, resolver ildiz serveriga murojaat qiladi, yo'llanma orqali TLD serverini topadi va domen uchun vakolatli serverdan yozuvni oladi. Bu iterativ so'rovlarni resolverning o'zi yuboradi. Delegatsiya keshda bo'lsa, ayrim bosqichlar qisqaradi. Javobning o'zi keshda bo'lsa, uchala tashqi so'rovga ham ehtiyoj qolmaydi.</p>
+<p>Client recursive resolver'dan domenning manzilini so'raydi. Cache bo'sh bo'lsa, resolver avval root server'dan tegishli TLD server'ni, keyin TLD server'dan domenning authoritative server'ini topadi. Yakuniy DNS record'ni authoritative server beradi. Bu bosqichma-bosqich so'rovlar iterative query deyiladi. Resolver qaysi serverga borishni cache'dan bilsa, yo'l qisqaradi. Yakuniy javob ham cache'da bo'lsa, u client'ga darhol qaytadi.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
-<th>Yozuv</th>
+<th>DNS record</th>
 <th>Izoh</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>A / AAAA</td>
-<td>IPv4 / IPv6 manzil</td>
+<td>A record IPv4 manzilini, AAAA record IPv6 manzilini beradi.</td>
 </tr>
 <tr>
 <td>CNAME</td>
-<td>Boshqa nomga yo'naltiruvchi taxallus</td>
+<td>Alias qaysi canonical name'ga tegishli ekanini bildiradi.</td>
 </tr>
 <tr>
 <td>MX</td>
-<td>Pochta serveri va ustuvorligi</td>
+<td>Domen pochtasini qabul qiladigan mail server va uning priority qiymatini beradi.</td>
 </tr>
 <tr>
 <td>NS / SOA</td>
-<td>Zona nom serverlari / zona haqidagi boshqaruv ma'lumotlari</td>
+<td>NS zonaga xizmat qiladigan name server'larni, SOA esa zona haqidagi boshqaruv ma'lumotlarini beradi.</td>
 </tr>
 <tr>
 <td>TXT / PTR</td>
-<td>Matnli ma'lumot / manzildan nomni topish</td>
+<td>TXT matn saqlaydi. PTR esa reverse lookup uchun IP manzildan nomni topishga yordam beradi.</td>
 </tr>
 </tbody>
 </table></div>
@@ -176,11 +176,11 @@ dig +noall +answer example.com A
 dig +trace example.com
 nslookup -type=MX example.com
 </code></pre>
-<p><code>dig</code> javobi chapdan o'ngga nom, soniyalarda qolgan TTL, sinf, tur va qiymatni ko'rsatadi. DNS yozuvi o'zgarganda turli keshlardagi eski TTL har xil vaqtda tugaydi. Shu sababli javoblar vaqtincha farq qilishi mumkin. Ikkinchi so'rovda TTL kamayishi keshlangan javobga mos keladi. Bir xil TTL esa kesh ishlamaganini isbotlamaydi.</p>
-<h2 id="http">6. HTTP so'rovlari va javoblari</h2>
-<p>Mijoz metod va so'rov yo'lini tanlaydi. Server status, sarlavhalar va ruxsat etilgan hollarda javob tanasini qaytaradi. HTTP/1.1 da sarlavhalar bilan tana orasida bo'sh satr bo'ladi. 404 kelgan bo'lsa, HTTP server javob bergan va tekshiruvni so'ralgan yo'ldan boshlash mumkin. Ulanish rad etilishi esa bundan oldin yuz beradi.</p>
-<h3>Haqiqiy javobni o'qing</h3>
-<p>Birinchi blokni terminalda ishga tushiring. Ikkinchisini shu kompyuterda boshqa terminalda bajaring. Serverni Ctrl+C bilan to'xtating.</p>
+<p><code>dig</code> natijasida har bir qatorni chapdan o'ngga o'qing: name, qolgan TTL (soniyada), class, type va value. DNS record o'zgarganda ayrim resolver'larda eski javobning TTL'i hali tugamagan bo'lishi mumkin. Shuning uchun bir domen vaqtincha ikki xil javob beradi. Ikkinchi so'rovda TTL kamaygan bo'lsa, bu cache'dan javob kelganiga mos belgi. Ikkala TTL bir xil bo'lsa, faqat shu belgiga qarab xulosa qilib bo'lmaydi.</p>
+<h2 id="http">6. HTTP request va response</h2>
+<p>HTTP request'da client nima qilmoqchi ekanini method orqali, qaysi resurs kerakligini esa path orqali bildiradi. Server response'da status code, header'lar va kerak bo'lsa body yuboradi. HTTP/1.1 da header'lardan keyingi bo'sh satr body boshlanishini bildiradi. Masalan, 404 olsangiz, server bilan aloqa ishlagan: avval path'ni tekshiring. <code>Connection refused</code> bo'lsa, TCP connection ochilmagan va HTTP javobigacha yetib borilmagan.</p>
+<h3>HTTP response'ni terminalda o'qish</h3>
+<p>Birinchi blok bilan serverni ishga tushiring. Uni ishlab turgan holda qoldirib, ikkinchi blokni boshqa terminalda bajaring. Mashq tugagach, server terminalida Ctrl+C bosing.</p>
 <pre><code class="language-sh">demo_dir=$(mktemp -d)
 printf 'salom\n' &gt; &quot;$demo_dir/hello.txt&quot;
 python3 -m http.server 8000 --bind 127.0.0.1 --directory &quot;$demo_dir&quot;
@@ -189,54 +189,54 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory &quot;$demo_dir&quot;
 curl -I http://127.0.0.1:8000/hello.txt
 curl -i http://127.0.0.1:8000/missing
 </code></pre>
-<p>Birinchi so'rov 200 va yangi satr belgisi bilan birga olti bayt qaytaradi. HEAD tanani uzatmay, sarlavhalarni ko'rsatadi. Oxirgi so'rov 404 qaytaradi. Umuman, 1xx jarayon davom etishini, 2xx muvaffaqiyatni, 3xx yo'naltirish yoki kesh tekshiruvini, 4xx so'rov bilan bog'liq muammoni, 5xx server tomonidagi xatoni bildiradi.</p>
+<p>Birinchi GET uchun status 200 keladi. Body'da olti bayt bor: <code>salom</code> va yangi satr belgisi. HEAD bilan shu resursning header'larini ko'rasiz, body yuborilmaydi. Oxirgi GET mavjud bo'lmagan faylni so'raydi va 404 oladi. Status code'ning birinchi raqami javob turini bildiradi: 1xx - oraliq xabar, 2xx - muvaffaqiyat, 3xx - redirect yoki cache tekshiruvi, 4xx - request bilan bog'liq xato, 5xx - serverdagi xato.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
-<th>Sarlavha</th>
+<th>Header</th>
 <th>Izoh</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Host</td>
-<td>Bitta HTTP/1.1 serveridagi kerakli hostni ko'rsatadi.</td>
+<td>Bir server bir nechta saytga xizmat qilsa, qaysi host uchun request kelganini bildiradi.</td>
 </tr>
 <tr>
 <td>Content-Type</td>
-<td>Media turini va ayrim hollarda matn kodlashini bildiradi.</td>
+<td>Body'dagi ma'lumotning media type'ini bildiradi. Matn uchun charset ham berilishi mumkin.</td>
 </tr>
 <tr>
 <td>Content-Length</td>
-<td>Hajmni baytlarda bildiradi. Siqilgan ma'lumotda siqilgandan keyingi baytlar sanaladi.</td>
+<td>Body uzunligini baytlarda ko'rsatadi. Compression ishlatilsa, siqilgandan keyingi hajm olinadi.</td>
 </tr>
 <tr>
 <td>Transfer-Encoding</td>
-<td>HTTP/1.1 da chunked usuli hajmi oldindan noma'lum tanani bo'laklab uzatadi. Nol hajmli bo'lak ma'lumot tugaganini bildiradi.</td>
+<td>HTTP/1.1 da server hajmi hali noma'lum body'ni chunked formatda yubora oladi. Nol uzunlikdagi chunk data tugaganini bildiradi.</td>
 </tr>
 <tr>
 <td>Accept-Encoding / Content-Encoding</td>
-<td>Mijoz qabul qila oladigan kodlashlarni sanaydi. Server tanlanganini, masalan gzip'ni, ko'rsatadi.</td>
+<td>Client Accept-Encoding orqali qaysi encoding'larni qabul qilishini aytadi. Server Content-Encoding orqali qaysi birini ishlatganini bildiradi, masalan gzip.</td>
 </tr>
 </tbody>
 </table></div>
-<h3>Ulanishni qayta ishlatish va mustaqil so'rovlar</h3>
-<p>Ikkita HTTP/1.1 so'rovi bitta ulanishdan foydalansa, ikkinchi TCP kelishuviga vaqt sarflanmaydi. Server baribir har bir so'rov uchun mijozni va uning ruxsatlarini aniqlaydi. Buni kuzatish uchun <code>hello.txt</code> turgan katalogda quyidagi serverni, keyin boshqa terminalda curl'ni ishga tushiring. Ikkinchi GET oldidan ulanish qayta ishlatilgani haqidagi xabarni toping. Mashq uchun Python 3.11 yoki yangirog'i kerak.</p>
+<h3>HTTP keep-alive va stateless request</h3>
+<p>HTTP/1.1 keep-alive bilan ikkinchi GET avval ochilgan TCP connection orqali ketishi mumkin. Bu yana bir handshake uchun ketadigan vaqtni tejaydi. Bitta connection ishlatilsa ham, server har bir request uchun client'ning ruxsatini tekshiradi. Python 3.11 yoki yangiroq versiyada quyidagi serverni <code>hello.txt</code> turgan katalogdan ishga tushiring. Boshqa terminalda curl buyrug'ini bajaring va ikkinchi GET oldidan connection qayta ishlatilgani haqidagi satrni toping.</p>
 <pre><code class="language-sh">python3 -m http.server --protocol HTTP/1.1 --bind 127.0.0.1 8001
 </code></pre>
 <pre><code class="language-sh">curl --noproxy '*' -v -o /dev/null http://127.0.0.1:8001/hello.txt -o /dev/null http://127.0.0.1:8001/hello.txt
 </code></pre>
-<p>Paketlarni ko'rish uchun Wireshark'da shu mashqning trafikini loopback interfeysida kuzating. <code>tcp.port == 8001</code> ko'rsatish filtrini qo'llang. Dastlab kelishuvni, keyin bitta TCP oqimidagi ikkita GET so'rovini toping. Alohida <code>ping</code> ICMP orqali manzilga yetib borishni, curl esa HTTP xizmatini tekshiradi.</p>
+<p>Wireshark'da loopback interface'ni tanlang va display filter sifatida <code>tcp.port == 8001</code> ni kiriting. Avval TCP handshake'ni, keyin aynan shu stream ichidagi ikkita GET'ni toping. <code>ping</code> host ICMP'ga javob berishini ko'rsatadi. HTTP xizmati javob berayotganini esa curl bilan tekshirasiz.</p>
 <h2 id="tls">7. TLS va HTTPS</h2>
-<p>TCP ustidagi HTTPS'da TLS TCP ulanishi bilan HTTP orasida ishlaydi. Sertifikatga asoslangan odatiy kelishuvda server sertifikatlar zanjirini taqdim etadi va tegishli maxfiy kalitga ega ekanini isbotlaydi. Mijoz host nomini, amal qilish muddatini va zanjirni ishonchli sertifikat markazlari ro'yxati orqali tekshiradi. Tomonlar trafikni himoyalaydigan simmetrik kalitlarni hosil qiladi. Raqamli imzo imzolangan xabarning haqiqiyligini, shifrlash esa maxfiyligini ta'minlaydi. SSL TLS'dan oldin ishlatilgan protokoldir.</p>
+<p>HTTPS TCP orqali ishlaganda avval TCP connection ochiladi, keyin TLS handshake o'tadi, undan keyin HTTP request yuboriladi. Handshake paytida server certificate chain'ni taqdim etadi va private key o'zida ekanini isbotlaydi. Client hostname mosligini, sertifikat muddatini va chain ishonchli CA'ga borib taqalishini tekshiradi. Tomonlar trafikni himoyalash uchun symmetric key'lar hosil qiladi. Digital signature xabar haqiqiyligini tekshirishga, encryption esa mazmunini sir saqlashga xizmat qiladi. SSL - TLS'dan oldingi protokol.</p>
 <pre><code class="language-sh">openssl s_client -connect example.com:443 -servername example.com -verify_hostname example.com -verify_return_error &lt;/dev/null
 </code></pre>
-<p>SNI kelishuv vaqtida host nomini bildiradi. HTTP xatosini tahlil qilishdan oldin kelishilgan protokol va sertifikatni tekshirish natijasiga qarang.</p>
+<p>SNI orqali client TLS handshake vaqtida qaysi hostname bilan ishlamoqchi ekanini bildiradi. Buyruq natijasidan TLS versiyasi va certificate verification natijasini toping. Bu bosqichda xato bo'lsa, HTTP request hali yuborilmagan bo'ladi.</p>
 <h2 id="rest">8. REST API</h2>
-<p>Resursga <code>/books/27</code> kabi barqaror nom bering. Har bir so'rov uni qayta ishlash uchun kerakli ma'lumotni olib yuradi. GET resurs tasvirini o'qiydi. <code>/books</code> ga POST yangi kitob yaratib, 201 va Location sarlavhasini qaytarishi mumkin. PUT ma'lum URL'dagi holatni almashtiradi, PATCH o'zgarishni ifodalaydi, DELETE resursni o'chiradi.</p>
-<p>Idempotentlik bir xil so'rovni takrorlashning ko'zlangan ta'siriga tegishli. Ikkita bir xil PUT kitobni bir xil holatda qoldirishi mumkin. Javobni kutish muddati tugagach yaratish POST so'rovi takrorlansa, API takrorlarni ajratmasa, ikkinchi kitob yaratilishi mumkin. Uzun ro'yxatda offset orqali sahifalash oson, ammo yangi yozuvlar sahifa chegarasini siljitadi. Barqaror tartib va teng qiymatlarni ajratuvchi noyob kalitga tayangan kursor oxirgi yozuvdan davom ettiradi. Siqish katta JSON javoblarini kichraytiradi, lekin protsessor vaqtini sarflaydi.</p>
-<h3>Sahifalash unumdorligini o'lchash</h3>
-<p>Bir sahifaga 20 yoki 100 qator berishni tanlash uchun ikkala holatda ham bir xil 100 qatorni oling. Ma'lumotlar, parallel so'rovlar soni, ulanishdan qayta foydalanish va kesh holatini bir xil tuting. So'rovlar soni, uzatilgan baytlar, birinchi sahifa va oxirgi qatorgacha o'tgan vaqtni yozing. Takroriy o'lchovlarda p95 kechikish bilan birga xatolarni ham ko'rsating. Birinchi sahifa tez kelgani bilan butun ro'yxat sekin yuklanishi mumkin.</p>
+<p>Har bir kitob uchun <code>/books/27</code> kabi barqaror URL tanlang. GET shu kitob haqida ma'lumot oladi. Yangi kitob yaratish uchun client <code>/books</code> ga POST yuborishi mumkin. Server 201 qaytarib, yangi URL'ni <code>Location</code> header'ida beradi. PUT ma'lum URL'dagi resursni to'liq almashtiradi, PATCH uning bir qismini yangilaydi, DELETE esa o'chiradi.</p>
+<p>Idempotency'ni kitob nomini yangilash orqali ko'rish oson: bir xil PUT ikki marta kelsa ham, oxirida kitobning nomi bir xil qoladi. Yaratish uchun yuborilgan POST'da esa timeout bo'lsa, birinchi urinishda kitob yaratilgan bo'lishi mumkin. Server takroriy request'ni tanimasa, retry ikkinchi nusxani yaratadi. Katta ro'yxat uchun offset pagination sodda, lekin orasiga yozuv qo'shilsa, sahifa chegaralari siljiydi. Cursor pagination oxirgi yozuvdan davom etadi. Buning uchun tartib barqaror bo'lishi, teng qiymatlar esa noyob ID bilan ajratilishi kerak. Compression katta JSON javobini kichraytiradi, evaziga CPU vaqtini oladi.</p>
+<h3>Pagination tezligini o'lchash</h3>
+<p>Page size 20 yoki 100 bo'lganda aynan bir xil 100 ta yozuvni oling. Birinchi holatda beshta request kerak, ikkinchisida bitta. Ikkalasida ham dataset, parallel request'lar soni, connection reuse va cache holatini bir xil tuting. Birinchi sahifa qachon ko'rindi? Barcha yozuvlar qachon keldi? Shu ikki vaqtni alohida yozing. Takroriy sinovlarda uzatilgan baytlar, p95 latency va xatolar sonini ham solishtiring.</p>
 <h2 id="browser">9. Oddiy brauzer yaratish</h2>
 <p><img src="images/diagrams/browser-redirect.svg" alt="Nisbiy redirect va sahifani ko'rsatish" /></p>
 <p><a href="images/diagrams/browser-redirect.excalidraw">Brauzer chizmasini tahrirlash</a></p>
@@ -250,27 +250,27 @@ curl -i http://127.0.0.1:8000/missing
 <tbody>
 <tr>
 <td>1. URL</td>
-<td>Sxema, host nomi, port, yo'l va so'rov parametrlarini ajrating. Yo'l bo'sh bo'lsa, qiya chiziq yuboring. Fragment brauzerda qoladi.</td>
+<td>URL'dan scheme, host, port, path va query'ni ajrating. Path bo'sh bo'lsa, <code>/</code> yuboring. Fragment serverga yuborilmaydi.</td>
 </tr>
 <tr>
-<td>Ulanish</td>
-<td>Host manzilini toping, portga ulaning va HTTPS uchun TLS o'rnating. Kutish muddatini belgilang.</td>
+<td>2. Connection</td>
+<td>DNS orqali host manzilini toping va portga TCP connection oching. HTTPS bo'lsa, TLS handshake bajaring. Timeout belgilang.</td>
 </tr>
 <tr>
-<td>So'rov</td>
-<td>So'rov qatori va Host sarlavhasini yuboring. Nostandart port bo'lsa, uni ham ko'rsating.</td>
+<td>3. Request</td>
+<td>Request line va Host header'ini yuboring. Port standart qiymatdan farq qilsa, Host ichida portni ham ko'rsating.</td>
 </tr>
 <tr>
-<td>Javob</td>
-<td>Soketdan bir marta o'qilganda sarlavha yoki tananing bir qismi kelishi mumkin. Xabarni chegarasigacha o'qing, hajmini cheklang va matnni tegishli kodlashda oching.</td>
+<td>4. Response</td>
+<td>Socket'dan bir marta o'qish butun response kelganini anglatmaydi. Header va body'ni HTTP framing bo'yicha o'qing. Hajmni cheklang va matnni charset bo'yicha oching.</td>
 </tr>
 <tr>
-<td>Havolalar</td>
-<td>Location va bosilgan havolani joriy sahifa URL'iga nisbatan yeching. Redirect sonini cheklang. Yakuniy URL'ni HTML ko'rsatuvchiga asos sifatida bering.</td>
+<td>5. Navigation</td>
+<td>Location yoki link nisbiy bo'lsa, uni joriy URL bilan birlashtiring. Redirect soniga limit qo'ying. Oxirgi URL'ni HTML renderer'ga base URL sifatida bering.</td>
 </tr>
 <tr>
 <td>6. GUI</td>
-<td>So'rovni ishchi oqimda bajaring, natijani navbatga yozing va sahifani interfeys oqimida yangilang. Yangi o'tish boshlangan bo'lsa, eski javobni ko'rsatmang.</td>
+<td>Request'ni worker thread'da bajaring. Natijani queue orqali UI thread'ga uzating. Foydalanuvchi boshqa sahifaga o'tgan bo'lsa, eski response'ni ko'rsatmang.</td>
 </tr>
 </tbody>
 </table></div>
@@ -294,21 +294,21 @@ print(urljoin(url, &quot;/guide&quot;))
 <tbody>
 <tr>
 <td>HTTP/1.1</td>
-<td>Brauzer TCP ulanishini qayta ishlatishi va parallel ulanishlar ochishi mumkin. Pipelining'da bitta ulanishdagi javoblar so'rovlar tartibida kelishi kerak.</td>
+<td>Brauzer bitta TCP connection'ni qayta ishlatishi yoki bir nechtasini parallel ochishi mumkin. HTTP pipelining ishlatilsa, bitta connection ichidagi response'lar request tartibida keladi.</td>
 </tr>
 <tr>
 <td>HTTP/2</td>
-<td>Bir nechta oqim kadrlari bitta TCP ulanishidan o'tadi. TCP segmenti yo'qolsa, bo'shliqdan keyingi istalgan oqim kadrlari kutib qolishi mumkin.</td>
+<td>Bir nechta HTTP stream bitta TCP connection orqali o'tadi. TCP segment yo'qolsa, undan keyin kelgan baytlar boshqa stream'ga tegishli bo'lsa ham kutadi.</td>
 </tr>
 <tr>
 <td>HTTP/3</td>
-<td>HTTP TLS 1.3 bilan himoyalangan QUIC oqimlarini UDP ustida ishlatadi. Bir oqimdagi yo'qotish tiklanayotganda boshqasi tayyor ma'lumotni uzata oladi. Oqimlar umumiy tirbandlik chegarasiga bo'ysunadi.</td>
+<td>HTTP/3 UDP ustidagi QUIC stream'laridan va TLS 1.3 dan foydalanadi. Bitta stream yo'qolgan data'ni kutayotganida boshqasi tayyor data'ni yetkaza oladi. Congestion limit esa ular uchun umumiy.</td>
 </tr>
 </tbody>
 </table></div>
-<p>Telefon Wi-Fi'dan mobil tarmoqqa o'tganda IP manzil va port o'zgarishi mumkin. QUIC ulanish identifikatorlari orqali tomonlar yangi yo'lda ham ulanishni taniydi. Ko'chish muvaffaqiyatli bo'lishi uchun yangi yo'l tekshiriladi.</p>
+<p>Telefon Wi-Fi'dan mobil internetga o'tganda IP manzil va port o'zgarishi mumkin. QUIC connection ID orqali yangi yo'ldagi trafik avvalgi connection'ga tegishli ekanini taniydi. Yangi yo'l tekshirilgach, aloqa shu yo'lda davom etishi mumkin. Bu connection migration deyiladi.</p>
 <h2 id="security">11. Tarmoq xavfsizligi</h2>
-<p>Himoyani kerakli ma'lumot ko'rinadigan qatlamga joylashtiring. Tarmoqlararo ekran manba tarmoqlari va portlarni cheklaydi. NAC qurilmaning tarmoqqa kirishini boshqaradi, VPC esa tarmoq qismlarini ajratadi. TLS yakunlangach, reverse proxy yoki WAF HTTP so'rovini tekshira oladi. Ilova har bir himoyalangan amal uchun shaxsni, vakolatni va kiruvchi ma'lumotni tekshiradi. Autentifikatsiyalangan SSH tunneli ichki xizmatga texnik xizmat trafikini uzata oladi.</p>
+<p>Firewall qaysi tarmoq va portlardan trafik o'tishini belgilaydi. NAC qurilmani tarmoqqa kiritish shartlarini boshqaradi, VPC esa tarmoq qismlarini ajratishga yordam beradi. TLS termination'dan keyin reverse proxy yoki WAF HTTP request'ni ko'ra oladi. Resursga kirish huquqini ilovaning o'zi tekshiradi: kim murojaat qildi, shu amalni bajarishi mumkinmi, kiruvchi ma'lumot to'g'rimi? Ichki xizmatga texnik xizmat ko'rsatishda autentifikatsiyalangan SSH tunnel ishlatilishi mumkin.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -318,22 +318,22 @@ print(urljoin(url, &quot;/guide&quot;))
 </thead>
 <tbody>
 <tr>
-<td>Kutilmagan sertifikat yoki HTTP'ga o'tish</td>
-<td>Host nomi, ishonch zanjiri va HTTPS siyosatini tekshiring. HSTS brauzerga HTTPS talabini qo'llashga yordam beradi.</td>
+<td>Kutilmagan certificate yoki HTTPS'dan HTTP'ga o'tish</td>
+<td>So'ralgan hostname, certificate chain va HTTPS sozlamalarini tekshiring. HSTS brauzerga domen uchun HTTPS ishlatishni talab qiladi.</td>
 </tr>
 <tr>
 <td>ARP yoki DNS mosligi kutilganidan farq qiladi</td>
-<td>Ma'lum shlyuz va vakolatli DNS ma'lumotlari bilan solishtiring. Sozlama o'zgarishi yoki soxtalashtirish ehtimolini tekshiring.</td>
+<td>Natijani gateway'ning ma'lum manzili va authoritative DNS server'dagi record bilan solishtiring. Sabab konfiguratsiya o'zgarishi yoki spoofing bo'lishi mumkin.</td>
 </tr>
 <tr>
-<td>SYN navbati, UDP hajmi yoki sekin ulanishlar soni oshishi</td>
-<td>Trafikni odatiy yuklama bilan solishtiring. Holatga qarab ulanish muddatlari, sig'im chegaralari va yuqori tarmoqda filtrlashni qo'llang. Taqsimlangan ortiqcha trafik botnetlardan kelishi mumkin.</td>
+<td>SYN backlog, UDP traffic yoki sekin connection'lar ko'payishi</td>
+<td>Trafikni odatdagi yuk bilan solishtiring. Holatga qarab connection timeout, resurs limitlari va upstream filtering qo'llanadi. Taqsimlangan trafik manbalaridan biri botnet bo'lishi mumkin.</td>
 </tr>
 </tbody>
 </table></div>
 <h2 id="backend">12. Backend infratuzilmasi</h2>
-<p><code>GET /books/27</code> so'rovini kuzating. Reverse proxy tashqi ulanishni qabul qiladi, TLS'ni yakunlaydi va so'rovni ishlayotgan backendga uzatadi. Forward proxy tashqariga chiqayotgan mijoz nomidan ishlaydi. Yuk taqsimlagich o'xshash serverlarga navbat bilan, quvvati turlicha serverlarga vazn bo'yicha yoki yuklama notekis bo'lsa, faol ulanishlari eng kam serverga so'rov yuborishi mumkin.</p>
-<p><img src="images/diagrams/layer7-routing.png" alt="So'rov yo'liga qarab marshrutlash" /></p>
+<p><code>GET /books/27</code> avval reverse proxy'ga keladi. U TLS connection'ni qabul qilib, request'ni ishlayotgan backend'ga uzatadi. Forward proxy esa client nomidan tashqariga chiqadi. Load balancer qaysi backend'ni tanlashi vazifaga bog'liq: round robin request'larni navbat bilan beradi, weighted round robin quvvati kattaroq serverga ko'proq beradi, least connections faol connection'lari eng kam serverni tanlaydi.</p>
+<p><img src="images/diagrams/layer7-routing.png" alt="Request path bo'yicha routing" /></p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -343,29 +343,29 @@ print(urljoin(url, &quot;/guide&quot;))
 </thead>
 <tbody>
 <tr>
-<td>Kesh</td>
-<td>27-kitobni Redis'dan qidiring. Topilmasa, bazadan o'qing va natijani amal qilish muddati bilan keshlang. Yangilashdan keyin eskirgan javobni cheklash uchun kalitni o'chiring yoki yangilang.</td>
+<td>Cache</td>
+<td>27-kitobni avval Redis'dan qidiring. Cache miss bo'lsa, database'dan olib, TTL bilan cache'ga yozing. Kitob yangilanganda eski javob qaytmasligi uchun cache key'ni o'chiring yoki yangilang.</td>
 </tr>
 <tr>
-<td>So'rov limiti</td>
-<td>Vaqt oralig'ida har bir mijoz so'rovlarini cheklang. Token bucket qisqa muddatli ko'payishga ruxsat beradi. HTTP 429 mijozga so'rovlarni sekinlatishni bildirishi mumkin.</td>
+<td>Rate limit</td>
+<td>Har bir client uchun ma'lum vaqt ichida nechta request o'tishini belgilang. Token bucket qisqa burst'ga ruxsat beradi. Limitga yetgan client 429 olishi mumkin.</td>
 </tr>
 <tr>
-<td>Zanjir uzgichi</td>
-<td>Bog'liq xizmatda takroriy xatolar bo'lsa, zanjir ochiladi. Sinov so'rovi o'tib zanjir yana yopilguncha so'rovlar tezda xato bilan yakunlanadi.</td>
+<td>Circuit breaker</td>
+<td>Bog'liq service ketma-ket xato bersa, circuit breaker open holatiga o'tadi va yangi chaqiruvlarni darhol rad etadi. Birozdan keyin half-open holatida sinov request'i o'tadi. Sinov muvaffaqiyatli bo'lsa, breaker closed holatiga qaytadi.</td>
 </tr>
 <tr>
 <td>Minimal HTTP server</td>
-<td>TCP ulanishini qabul qiling, so'rov qatori va sarlavhalarni hajm chegarasida ajrating, xabar tanasini o'qing, metodni bajaring va to'liq javob yozing.</td>
+<td>TCP connection'ni qabul qiling. Request line va header'larni hajm limiti bilan o'qing. Framing bo'yicha body'ni oling, method uchun handler'ni tanlang va response yozing.</td>
 </tr>
 </tbody>
 </table></div>
 <h3>So'rovni proxy orqali kuzatish</h3>
-<p>L4 taqsimlagich transport ulanishi uchun backend tanlaydi. L7 HTTP proxy esa har bir so'rov uchun host yoki yo'lga qarab tanlay oladi. Masalan, <code>/images/</code> keshga, <code>/orders/</code> esa ilovaga uzatiladi. Kichik reverse proxy so'rovga kirish qoidalarini qo'llaydi, sog'lom ichki xizmatni tanlaydi, kutish muddatini belgilab so'rovni uzatadi va javob oqimini mijozga qaytaradi. Ichki xizmat javobining kechikishi bilan proxy'da limitdan oshish jurnalda alohida hodisa sifatida ko'rinadi. <a href="labs/go-proxy/proxy.go">Go proxy kodi</a></p>
-<h3>Xizmat sig'imini adolatli taqsimlash</h3>
-<p>Bitta faol mijoz umumiy kvotani tugatishi mumkin. Har bir mijozning token savati 10 ta token sig'dirsa va soniyasiga 2 ta token tiklansa, to'la savat bilan darhol 10 ta so'rov o'tadi. Keyin har yarim soniyada bitta token tiklanadi. Leaky bucket navbati ishni bir maromda chiqaradi va navbat to'lsa, yangi so'rovni rad etadi. Uchta proxy bitta Redis kvotasini ishlatsa, tokenni yangilash, tekshirish va yechish bitta atomar amal bo'lishi kerak. Aks holda ikki proxy oxirgi tokenni bir vaqtda ishlatishi mumkin.</p>
+<p>L4 load balancer bitta transport connection uchun backend tanlaydi. L7 proxy esa HTTP header va path'ni o'qiy oladi. Shu sababli <code>/images/</code> request'ini cache'ga, <code>/orders/</code> request'ini ilovaga yuborishi mumkin. Reverse proxy kirish qoidalarini tekshiradi, upstream tanlaydi va unga request yuboradi. Log'da ikki holatni farqlang: request proxy'dagi rate limit'dan o'tmadimi yoki upstream javob berishga ulgurmadi? <a href="labs/go-proxy/proxy.go">Go proxy kodi</a></p>
+<h3>Rate limit va token bucket</h3>
+<p>Bitta faol client boshqalarga ajratilgan quvvatni ham ishlatib yubormasligi uchun har biriga alohida rate limit qo'yish mumkin. Token bucket'da har bir request bitta token sarflaydi. Sig'im 10, refill rate soniyasiga 2 bo'lsa, to'la bucket ketma-ket 10 ta request'ni o'tkazadi. Keyin har yarim soniyada bitta token qo'shiladi. Leaky bucket esa navbatdan ishlarni bir maromda chiqaradi va joy qolmasa yangi ishni rad etadi. Uchta proxy bitta Redis limitini ishlatsa, tokenni yangilash, tekshirish va sarflash bitta atomic operation bo'lishi kerak. Aks holda ikkita proxy bitta tokenni sarflab qo'yishi mumkin.</p>
 <h2 id="journey">13. Foydalanuvchidan servergacha</h2>
-<p>Brauzer HTTPS orqali HTTP/1.1 ishlatib, <code>/books/27</code> sahifasini birinchi marta ochsin. Oldinda edge proxy bor, sahifa keshda yo'q. Jadval har bir chegarada qaysi qaror qabul qilinishini va uni qanday tekshirishni ko'rsatadi.</p>
+<p>Brauzer <code>/books/27</code> sahifasini birinchi marta ochyapti. Sahifa cache'da yo'q, server oldida edge proxy bor. Quyidagi jadvalda bitta HTTPS request'ni HTTP/1.1 orqali yuborilgandan sahifa ekranda ko'ringuncha kuzating.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -376,23 +376,23 @@ print(urljoin(url, &quot;/guide&quot;))
 <tbody>
 <tr>
 <td>URL va DNS</td>
-<td>Brauzer host, yo'l va parametrlarni ajratadi. Resolver ehtimoliy manzillarni beradi. Manzil kutilmagan bo'lsa, DNS yozuvlari va TTL'ni tekshiring.</td>
+<td>Brauzer URL'dan host, path va query'ni ajratadi. Resolver mumkin bo'lgan IP manzillarini qaytaradi. Manzil noto'g'ri ko'rinsa, DNS record va TTL'ni tekshiring.</td>
 </tr>
 <tr>
-<td>Marshrut va kanal</td>
-<td>Host manzil prefiksiga mos marshrutni, odatda eng aniq moslikni tanlaydi. Ethernet'da keyingi tugun manzilini IPv4 uchun ARP, IPv6 uchun Neighbor Discovery orqali topadi. Har bir router keyingi tugunni yana tanlaydi.</td>
+<td>Route va link</td>
+<td>Host routing table'dan destination IP'ga mos eng aniq prefix'ni tanlaydi. Ethernet'da keyingi hop'ning MAC manzili IPv4 uchun ARP, IPv6 uchun Neighbor Discovery orqali topiladi. Har bir router keyingi hop'ni o'zi tanlaydi.</td>
 </tr>
 <tr>
 <td>TCP va TLS</td>
-<td>Mijoz va server portlari ulanish uchlarini belgilaydi. TCP oqimni ochadi. TLS xizmat nomini tekshiradi va kalitlarni kelishadi. Tayyor ulanish qayta ishlatilsa, bu bosqichlar takrorlanmasligi mumkin.</td>
+<td>TCP client bilan server orasida stream ochadi. TLS handshake paytida client server nomini tekshiradi va tomonlar key'larni kelishib oladi. Avvalgi connection ishlatilsa, bu jarayon takrorlanmasligi mumkin.</td>
 </tr>
 <tr>
-<td>Chegara serveri va ilova</td>
-<td>Proxy ichki xizmatni tanlab, kutish muddatini belgilaydi. Ilova mijozni va uning kitobni o'qish huquqini tekshiradi, keyin kesh yoki bazaga murojaat qiladi. Barcha bo'g'inlarda bir xil so'rov ID'sini uzating.</td>
+<td>Edge proxy va ilova</td>
+<td>Edge proxy upstream tanlaydi va deadline belgilaydi. Ilova client'ni taniydi, kitobni o'qish huquqini tekshiradi, keyin cache yoki database'dan o'qiydi. Bir request ID'ni barcha service'larga uzating.</td>
 </tr>
 <tr>
-<td>Javob va sahifani ko'rsatish</td>
-<td>Status va javobning ilk baytlari brauzerga oxirgi baytdan oldin keladi. HTML tahlili CSS, skript va rasmlar uchun yangi so'rovlar boshlashi mumkin. Network vaqt diagrammasi ularni asosiy hujjatdan ajratib ko'rsatadi.</td>
+<td>Response va rendering</td>
+<td>Brauzer status va birinchi baytlarni response to'liq kelmasidan olishi mumkin. HTML parser CSS, script yoki rasmga duch kelganda yangi request boshlanadi. DevTools'dagi Network waterfall orqali ularni alohida ko'rasiz.</td>
 </tr>
 </tbody>
 </table></div>
@@ -407,35 +407,35 @@ print(urljoin(url, &quot;/guide&quot;))
 <tbody>
 <tr>
 <td><code>ip route get 192.0.2.1</code>, <code>ip neigh</code></td>
-<td>Linux tanlagan yo'l, interfeys va qo'shni tugunlar keshi</td>
+<td>Linux tanlagan route, interface va neighbor cache'ni ko'rish</td>
 </tr>
 <tr>
 <td><code>dig example.com AAAA</code>, <code>getent ahosts example.com</code></td>
-<td>DNS javobini operatsion tizim nom xizmatining natijasi bilan solishtirish</td>
+<td>DNS query natijasini operatsion tizimning hostname lookup natijasi bilan solishtirish</td>
 </tr>
 <tr>
 <td><code>ping -c 3 127.0.0.1</code>, <code>traceroute example.com</code></td>
-<td>Echo RTT va javob bergan tugunlar. Filtr sababli ayrim javoblar ko'rinmasligi mumkin</td>
+<td>Ping orqali RTT'ni, traceroute orqali javob bergan hop'larni ko'rish. Ayrim hop'lar javobni filtrlashi mumkin.</td>
 </tr>
 <tr>
 <td><code>ss -ltn</code>, <code>nc -vz 127.0.0.1 9001</code></td>
-<td>Port tinglayaptimi va TCP ulanishi ochiladimi?</td>
+<td>Portda listening socket bormi? Shu portga TCP connection ochiladimi?</td>
 </tr>
 <tr>
 <td><code>curl -v http://127.0.0.1:8080/hello</code></td>
-<td>Vaqtni tahlil qilishdan oldin metod, host, status va sarlavhalarni ko'rish</td>
+<td>HTTP method, host, status va header'larni ko'rish</td>
 </tr>
 <tr>
 <td>Wireshark, <code>tcp.port == 9001</code></td>
-<td>Lokal mashq trafikini filtrlab, kelishuv va uzatish yo'nalishini ko'rish</td>
+<td>Loopback trafikidan TCP handshake'ni topish va data qaysi tomonga ketishini ko'rish</td>
 </tr>
 </tbody>
 </table></div>
 <pre><code class="language-sh">curl -sS -o /dev/null -w 'dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} first=%{time_starttransfer} total=%{time_total}\n' https://example.com/
 </code></pre>
-<p>Qiymatlar curl ishga tushganidan boshlab o'tgan soniyalardir. Yangi bevosita ulanishda TLS qiymatidan TCP qiymatini ayirib, TLS bosqichi vaqtini taxmin qiling. Birinchi baytgacha vaqtga yo'ldagi kechikish va ichki xizmat ishi ham kiradi. Ilova va bazaga ketgan vaqtni jurnal yoki trace orqali ajrating.</p>
+<p>curl vaqtlarni ish boshlagan paytdan hisoblaydi. Masalan, yangi bevosita connection uchun <code>time_appconnect - time_connect</code> taxminan TLS handshake qancha vaqt olganini ko'rsatadi. Time to first byte (TTFB) ichiga tarmoqdagi yo'l va serverdagi ish ham kiradi. Shundan qancha vaqt database'ga ketganini bilish uchun request ID bo'yicha log yoki trace'ni ko'ring.</p>
 <h2 id="build">14. Server va proxy qurish</h2>
-<p>Bitta so'rov yo'lini turli tillardagi dasturlar bilan yig'amiz. Mijoz 8080-portdagi proxy'ga ulanadi. Proxy esa 9001-portdagi serverga alohida TCP ulanish ochadi. Buyruqlarni repo ildizidan bajaring. Alohida terminallarda bittadan server va proxy tanlang. Ikkala server ham HTTP/1.x orqali GET qabul qiladi va javobdan keyin ulanishni yopadi.</p>
+<p>Bitta terminalda origin server, boshqasida reverse proxy ishga tushadi. Client 8080-portdagi proxy'ga murojaat qiladi. Proxy alohida TCP connection ochib, request'ni 9001-portdagi origin server'ga uzatadi. Buyruqlarni repo ildizidan bajaring. Jadvaldan bittadan origin va proxy tanlang. Masalan, Python proxy bilan Go origin'ni birga ishlatib ko'ring: ikkalasi ham HTTP orqali gaplashadi. Ikkala origin ham GET'ga javob bergach connection'ni yopadi.</p>
 <div class="scroll"><table>
 <thead>
 <tr>
@@ -448,22 +448,22 @@ print(urljoin(url, &quot;/guide&quot;))
 <tr>
 <td><a href="labs/request-path/origin.py">Python origin</a></td>
 <td><code>python3 labs/request-path/origin.py</code></td>
-<td>Satrlarni chegara bilan o'qish, bo'sh satrni topish, yo'lni tanlash va javob baytlarini yozish</td>
+<td>Request line va header'larni limit bilan o'qiydi, path bo'yicha javob tanlaydi va response'ni baytlarga aylantirib yuboradi.</td>
 </tr>
 <tr>
 <td><a href="labs/request-path/origin.go">Go origin</a></td>
 <td><code>go run labs/request-path/origin.go</code></td>
-<td>TCP qabul sikli, har ulanishga goroutine, standart HTTP parser va javob chegaralarini yozish</td>
+<td>Accept loop har bir TCP connection uchun goroutine ochadi. HTTP parser request'ni o'qiydi. Kod status, header va body'ni yozadi.</td>
 </tr>
 <tr>
 <td><a href="labs/request-path/proxy.py">Python reverse proxy</a></td>
 <td><code>python3 labs/request-path/proxy.py</code></td>
-<td>Bitta ichki server, GET yo'li va parametrlarini uzatish, matnli javobga 64 KiB chegara</td>
+<td>Bitta upstream'ga GET path va query'ni uzatadi. Matnli response uchun limit 64 KiB.</td>
 </tr>
 <tr>
 <td><a href="labs/go-proxy/proxy.go">Go reverse proxy</a></td>
 <td><code>(cd labs/go-proxy &amp;&amp; UPSTREAMS=http://127.0.0.1:9001 go run .)</code></td>
-<td>Middleware, bir nechta ichki server uchun navbat bilan tanlash, oqimli javob</td>
+<td>Middleware request'ni tekshiradi. Bir nechta upstream bo'lsa, round robin bilan tanlaydi va response'ni stream qilib qaytaradi.</td>
 </tr>
 </tbody>
 </table></div>
@@ -471,7 +471,7 @@ print(urljoin(url, &quot;/guide&quot;))
 curl -i 'http://127.0.0.1:8080/hello?lang=uz'
 curl -i http://127.0.0.1:8080/missing
 </code></pre>
-<p>Dastlabki ikki so'rov 200 va olti bayt (<code>salom</code> hamda yangi satr) qaytaradi. Uchinchi so'rov 404 qaytaradi. Faqat ichki serverni to'xtatib, ikkinchi so'rovni takrorlang. Endi ichki ulanish ochilmagani uchun 502 javobini proxy beradi. Go misolida standart limit har bir vaqt oralig'ida beshta so'rov. 429 limit ishlaganini anglatadi.</p>
+<p>Dastlabki ikki GET uchun 200 va bir xil body keladi: <code>salom</code> hamda yangi satr, jami olti bayt. Uchinchi GET uchun origin 404 qaytaradi. Endi faqat origin'ni to'xtating va ikkinchi GET'ni takrorlang. Bu safar 502'ni proxy qaytaradi, chunki upstream'ga ulana olmadi. Go proxy'da har bir client IP uchun standart limit 60 soniyada beshta request. 429 ko'rsangiz, rate limit ishlagan.</p>
 <h2 id="realtime">15. Real vaqt tizimlari</h2>
 <div class="scroll"><table>
 <thead>
@@ -483,20 +483,20 @@ curl -i http://127.0.0.1:8080/missing
 <tbody>
 <tr>
 <td>WebSocket</td>
-<td>Chatda ochiq WebSocket orqali ikki tomon ham xabar yubora oladi. Xabarga ID bering. Qayta ulanganda mijoz oxirgi ko'rgan ID'dan keyingi xabarlarni so'rashi mumkin. Sekin o'quvchi uchun yuborish navbatini cheklang.</td>
+<td>Ochiq WebSocket orqali ikkala tomon ham xabar yubora oladi. Xabarga ID bersangiz, client qayta ulanganda oxirgi ko'rgan ID'dan keyingi xabarlarni so'ray oladi. Sekin client uchun send queue hajmini cheklang.</td>
 </tr>
 <tr>
-<td>Xizmatlararo aloqa</td>
-<td>Buyurtmani rasmiylashtirishda mahsulotni band qilish uchun darhol javob kerak bo'lishi mumkin. Chekni keyin navbat orqali yuborish mumkin. Buyurtma hodisasi ikki marta yetib kelsa, ID orqali takroriy chekni ajrating.</td>
+<td>Service-to-service communication</td>
+<td>Checkout buyurtmani tasdiqlashdan oldin stock service'dan javob kutishi mumkin. Chekni esa keyinroq event orqali yuborish mumkin. Bir xil event takror kelsa, event ID orqali takroriy chek yaratilishining oldi olinadi.</td>
 </tr>
 <tr>
-<td>Tunnellash</td>
-<td>Tunnel ichki ma'lumot oqimini tashqi ulanish orqali tashiydi. Boshqariladigan xizmatlar aloqasida ikkala uchni tekshiring, ruxsat etilgan manzillarni cheklang va seans tugaganda ikki tomonni ham yoping. Tashqi ulanish va ichki xizmat bir-biridan mustaqil ravishda ishdan chiqishi mumkin.</td>
+<td>Tunneling</td>
+<td>Tunnel ichki stream'ni tashqi connection orqali tashiydi. Service'lar o'rtasida ikkala endpoint'ni tekshiring va ruxsat etilgan destination'larni cheklang. Tunnel ishlayotgan bo'lsa ham ichkaridagi service javob bermasligi mumkin.</td>
 </tr>
 </tbody>
 </table></div>
 <h3>WebSocket orqali suhbat</h3>
-<p>Brauzer HTTP/1.1 orqali WebSocket ulanishini so'raydi. Server o'tishni qabul qilsa, 101 qaytaradi. Endi ikkala tomon ham kadr yubora oladi. Bitta matnli xabar bir nechta kadrga bo'linishi, soketdan o'qish esa kadr o'rtasida tugashi mumkin. Kutubxona kadrlar, niqoblash va ping/pong bilan ishlaydi. Biz yozgan server suhbatga kirgan mijozlarni hisobga oladi va xabarni ularga tarqatadi. Avval tinglovchi mijozni oching, keyin boshqa terminaldan xabar yuboring.</p>
+<p>Client HTTP/1.1 request orqali WebSocket upgrade so'raydi. Server rozilik bildirsa, <code>101 Switching Protocols</code> qaytaradi. Shundan keyin ikkala tomon ham istalgan payt xabar yubora oladi. Xabar bir nechta WebSocket frame'dan iborat bo'lishi mumkin, socket'dan bir marta o'qish esa frame o'rtasida tugashi mumkin. Kutubxona framing, masking va ping/pong bilan ishlaydi. Bizning kod chatga kim ulanganini saqlaydi va xabarni barchaga yuboradi. Avval bir terminalda tinglovchi client'ni oching, keyin boshqasidan xabar yuboring.</p>
 <pre><code class="language-sh">python3 -m venv .venv
 .venv/bin/python -m pip install 'aiohttp&gt;=3.9,&lt;4'
 .venv/bin/python labs/request-path/chat.py
@@ -506,8 +506,8 @@ curl -i http://127.0.0.1:8080/missing
 # Terminal 3: xabar yuborish
 .venv/bin/python labs/request-path/chat.py client salom
 </code></pre>
-<p>Ikkala mijozda ham <code>salom</code> chiqadi. Uzilgan mijoz o'sha paytdagi xabarlarni o'tkazib yuboradi. Tarix saqlanishi kerak bo'lsa, har bir xabarni tartib raqami bilan yozing va qayta ulangan mijozga yetishmagan qismini so'rash imkonini bering. Bir nechta serverga o'tganda boshqa nusxadagi mijozlarga ham xabar yetishi uchun umumiy xabar oqimini ishlating. <a href="labs/request-path/chat.py">Chat serveri va mijoz kodi</a></p>
-<h3>Xizmatlar chegarasi va takroriy yetkazish</h3>
+<p>Ikkala terminalda ham <code>salom</code> chiqadi. Client uzilib qolsa, shu orada yuborilgan xabarlarni olmaydi. Chat tarixi kerak bo'lsa, har bir xabarni sequence number bilan saqlang. Client qayta ulanganda oxirgi olgan raqamini aytadi va undan keyingi xabarlarni oladi. Chat bir nechta serverda ishlasa, boshqa serverga ulangan client'lar ham xabar olishi uchun serverlar o'rtasida umumiy message feed kerak. <a href="labs/request-path/chat.py">Chat server va client kodi</a></p>
+<h3>Microservice'lar HTTP orqali qanday gaplashadi?</h3>
 <pre><code class="language-text">Client                  Checkout :9100                    Stock :9101
   | GET /quote/27           |                                 |
   |------------------------&gt;| GET /stock/27 + X-Request-ID    |
@@ -517,7 +517,7 @@ curl -i http://127.0.0.1:8080/missing
   |      &quot;item&quot;: 27}        |                                 |
   |&lt;------------------------|                                 |
 </code></pre>
-<p>Haqiqiy sinxron chaqiruv uchun ombor va buyurtma xizmatlarini alohida terminallarda ishga tushiring, so'ng buyurtma xizmatiga murojaat qiling. U omborga HTTP orqali so'rov ID'sini uzatadi va JSON qaytaradi. Ombor xizmatini to'xtatib takrorlang: endi 502 keladi. Bu o'qish mahsulotning hozir borligini bildiradi. Uni band qilish uchun qoldiqni atomar o'zgartirish kerak. <a href="labs/request-path/services.py">Ikki xizmatning HTTP kodi</a></p>
+<p><code>checkout</code> va <code>stock</code> - alohida portlarda ishlaydigan ikkita service. Client <code>/quote/27</code> ni faqat checkout'dan so'raydi. Checkout o'zi stock'ga <code>GET /stock/27</code> yuboradi va javob kelgandan keyin client'ga JSON qaytaradi. Bu synchronous call: checkout o'z javobini berishi uchun stock'ni kutadi. Misol mahsulot borligini tekshiradi. Uni band qilish kerak bo'lsa, zaxirani ham atomar ravishda yangilash lozim. <a href="labs/request-path/services.py">Ikkita service kodi</a></p>
 <pre><code class="language-sh"># Terminal 1
 python3 labs/request-path/services.py stock
 # Terminal 2
@@ -526,33 +526,33 @@ python3 labs/request-path/services.py checkout
 curl -i http://127.0.0.1:9100/quote/27
 # {&quot;item&quot;: 27, &quot;in_stock&quot;: true}
 </code></pre>
-<p>Javobdagi <code>X-Request-ID</code> qiymatini ikkala terminal jurnalidan toping. Muvaffaqiyatli so'rovda ombor bir marta tekshiriladi va mijoz bitta javob oladi. Ombor ulanishni rad etsa, checkout 502 qaytaradi. Ulanishni qabul qilib, belgilangan vaqtda javob bermasa, checkout 504 qaytaradi. Shu tariqa mijoz ombor haqidagi xatoni zaxira tugaganidan ajrata oladi.</p>
-<h3>Asinxron yetkazish</h3>
-<p>Buyurtmani tasdiqlashdan oldin ombor mahsulotni band qilishi kerak. Bu sinxron chaqiruvga mijozda qolgan vaqtdan qisqaroq muddat bering. Mahsulot band qilinganidan keyin javob yo'qolsa, o'sha buyurtma ID'si bilan holatni aniqlang. Chek keyinroq kelishi mumkin. Buyurtma va yuboriladigan hodisani bitta tranzaksiyada yozing, keyin ishchi jarayon hodisani yetkazsin. Chek saqlanganidan keyin tasdiq yo'qolsa, hodisa takror kelishi mumkin.</p>
+<p>Javobdagi <code>X-Request-ID</code> ni ikkala terminal log'idan qidiring: bitta ID orqali ikkala service'dagi ishni bog'lay olasiz. Stock'ni to'xtatib yana urinib ko'ring. Checkout connection ocha olmagani uchun 502 qaytaradi. Agar stock connection'ni qabul qilsa-yu, timeout tugaguncha javob bermasa, checkout 504 qaytaradi. Ikkalasi ham xizmatdagi xato. Mahsulot tugaganida esa muvaffaqiyatli javobda <code>in_stock: false</code> kelishi mumkin.</p>
+<h3>Asynchronous delivery va outbox</h3>
+<p>Buyurtmani tasdiqlash uchun mahsulotni avval band qilish kerak. Bu synchronous call uchun deadline client kutishga tayyor bo'lgan vaqtdan oshmasin. Mahsulot band bo'lib, javob yo'lda yo'qolsa, qayta urinishdan oldin o'sha order ID bo'yicha holatni tekshiring. Chekni esa keyinroq yuborish mumkin: buyurtma va outbox event bitta transaction'da saqlanadi, worker event'ni keyin yetkazadi. Chek yaratilganidan keyin ACK yo'qolsa, o'sha event qayta kelishi mumkin.</p>
 <pre><code class="language-sh">python3 labs/request-path/outbox.py
 # delivery 1: 1 receipt(s) created
 # delivery 2: 0 receipt(s) created
 </code></pre>
-<p>Misol ikkita mustaqil SQLite bazasini ishlatadi va xabar yetkazishni bitta jarayonda modellashtiradi. Qabul qiluvchida hodisa ID'si noyob bo'lgani uchun takroriy yetkazish ikkinchi chek yaratmaydi. Chek kechiksa, bir xil buyurtma ID'sini so'rov jurnali, yuborilmagan hodisalar va cheklar bazasidan qidiring. <a href="labs/request-path/outbox.py">Tranzaksiya va takroriy yetkazish kodi</a></p>
+<p>Misolda buyurtma va cheklar ikkita alohida SQLite database'da saqlanadi. Event yetkazilishi bitta process ichida modellashtirilgan. Birinchi urinishda chek yoziladi, lekin ACK yo'qolgandek qilinadi. Ikkinchi urinishda ham o'sha event ID keladi. Cheklar jadvalida bu ID uchun unique constraint bor, shuning uchun ikkinchi chek yaratilmaydi. Chek kechiksa, order ID orqali request log, outbox va cheklar jadvalini tekshiring. <a href="labs/request-path/outbox.py">Outbox va retry kodi</a></p>
 <h3>Lokal tunnelni noldan qurish</h3>
 <pre><code class="language-text">curl -&gt; TCP 127.0.0.1:9081 -&gt; [length | bytes] -&gt; Unix socket
                                                        |
        HTTP origin 127.0.0.1:9001 &lt;- decoded TCP bytes &lt;-+
 </code></pre>
-<p>14-bo'limdagi serverlardan birini ishga tushiring. Tunnel kirishi mijoz baytlarini olib, yopiq Unix soketi orqali kadr qilib uzatadi. Chiqish tomoni avval ikki baytli uzunlikni katta bayt birinchi tartibda o'qiydi, keyin shuncha baytni belgilangan ichki serverga beradi. Javob teskari yo'nalishdan qaytadi. Nol uzunlikdagi kadr faqat yuborish tomonini yopadi. Shu tariqa yozishni tugatgan mijoz ham javobni o'qiy oladi. Bu lokal Unix mashqida Python 3.11+ va har bir seans uchun 15 soniyalik muddat ishlatiladi.</p>
+<p>14-bo'limdagi origin server'lardan birini oching. Tunnel'ning kirish tomoni client'dan baytlarni olib, har bir blok oldiga uning hajmini ikki baytda yozadi. Shu frame yopiq Unix socket orqali chiqish tomoniga boradi. Chiqish tomoni avval uzunlikni big-endian tartibida o'qiydi, keyin aynan shuncha baytni olib origin'ga yuboradi. Javob teskari yo'ldan keladi. Uzunlik nol bo'lsa, faqat shu yo'nalishda yuborish tugagan: client javobni o'qishda davom eta oladi. Mashq Python 3.11+ talab qiladi. Har bir session uchun deadline 15 soniya.</p>
 <pre><code class="language-sh">python3 labs/request-path/tunnel.py
 # Boshqa terminal
 curl -i http://127.0.0.1:9081/hello
 </code></pre>
-<p>Kutilgan javob 200, tanasi esa <code>salom</code>. Tunnel HTTP yo'lini tahlil qilmasdan baytlarni uzatadi. 14-bo'limdagi reverse proxy esa so'rovni tahlil qiladi va yo'liga qarab xizmat tanlay oladi. <a href="labs/request-path/tunnel.py">Tunnel kodi</a></p>
+<p><code>curl</code> natijasida status 200, body esa <code>salom</code> bo'ladi. Tunnel HTTP path'ni bilishi shart emas: u baytlarni olib, boshqa tomonga yetkazadi. 14-bo'limdagi reverse proxy esa HTTP request'ni o'qiydi va path bo'yicha upstream tanlay oladi. <a href="labs/request-path/tunnel.py">Tunnel kodi</a></p>
 <h2 id="wrk">16. wrk bilan yuklamani o'lchash</h2>
-<p>Lokal serverda avval bitta muvaffaqiyatli so'rov yuboring, keyin kichik yuklama bilan boshlang. Yuklama testi tanlangan yuk ostidagi holatni o'lchaydi. Stress testda yuk bosqichma-bosqich oshiriladi va qayerda kechikish, xato yoki o'tkazish tezligi o'zgarishi topiladi. Eng katta qiymat bilan birga shu burilish nuqtasini ham yozing. Tajribada belgilangan resurs yoki xizmat chegarasiga yetganda sinovni to'xtating.</p>
+<p>Avval lokal endpoint bitta request'ga to'g'ri javob berishini tekshiring. Keyin kichik load test bilan boshlang: tanlangan yuklamada latency va throughput qancha? Stress test'da yuklamani bosqichma-bosqich oshirasiz. Qaysi bosqichda latency oshdi, xatolar boshlandi yoki throughput o'sishdan to'xtadi? Shu nuqtani va o'sha paytdagi resurs sarfini yozing. Tajriba uchun belgilangan chegaraga yetganda sinovni to'xtating.</p>
 <pre><code class="language-sh"># 14-bo'limdagi lokal server
 curl -i http://127.0.0.1:9001/hello
 wrk -t1 -c2 -d1s http://127.0.0.1:9001/hello
 wrk -t1 -c4 -d5s --latency http://127.0.0.1:9001/hello
 </code></pre>
-<p>Quyidagi Express.js va Go o'lchovida serverlar bir xil lokal manzilda navbat bilan ishlagan. Ishlatilgan buyruq:</p>
+<p>Quyidagi tajribada avval Express.js, keyin Go server bir xil lokal manzilda ishga tushirilgan. Har bir server uchun bir xil buyruq bajarilgan.</p>
 <pre><code class="language-sh">wrk -t4 -c400 -d30 http://localhost:8080
 </code></pre>
 <div class="scroll"><table>
@@ -565,19 +565,19 @@ wrk -t1 -c4 -d5s --latency http://127.0.0.1:9001/hello
 <tbody>
 <tr>
 <td><code>-t4</code></td>
-<td>Yuk yuboradigan klientda to'rtta oqim ishlaydi.</td>
+<td>Load generator to'rtta thread ishlatadi.</td>
 </tr>
 <tr>
 <td><code>-c400</code></td>
-<td>Jami 400 parallel ulanish to'rtta oqimga taqsimlanadi.</td>
+<td>400 ta parallel connection barcha thread'lar orasida taqsimlanadi.</td>
 </tr>
 <tr>
 <td><code>-d30</code></td>
-<td>Sinov davomiyligi 30 soniya. Tezlik uchun chiqishdagi haqiqiy vaqtni oling.</td>
+<td>Test 30 soniyaga mo'ljallangan. Hisoblashda wrk chiqargan haqiqiy elapsed time'ni oling.</td>
 </tr>
 <tr>
 <td><code>--latency</code></td>
-<td>Yangi sinovda kechikish percentillarini ham chiqaring.</td>
+<td>Natijaga latency percentile'larini qo'shadi.</td>
 </tr>
 </tbody>
 </table></div>
@@ -607,12 +607,12 @@ wrk -t1 -c4 -d5s --latency http://127.0.0.1:9001/hello
 <td style="text-align:right">185,605.75</td>
 </tr>
 <tr>
-<td>O'rtacha kechikish</td>
+<td>Average latency</td>
 <td style="text-align:right">50.74 ms</td>
 <td style="text-align:right">2.60 ms</td>
 </tr>
 <tr>
-<td>Eng katta kechikish</td>
+<td>Maximum latency</td>
 <td style="text-align:right">1.99 s</td>
 <td style="text-align:right">42.20 ms</td>
 </tr>
@@ -623,8 +623,8 @@ wrk -t1 -c4 -d5s --latency http://127.0.0.1:9001/hello
 </tr>
 </tbody>
 </table></div>
-<p>Shu ikki sinovda Go endpointi soniyasiga taxminan 22.5 baravar ko'p so'rovni tugatgan. Umumiy <code>Requests/sec</code> qiymati terminalda oqimlar statistikasidan pastda turadi. Uzatilgan jami ma'lumot hajmi ham farq qiladi. Sababini aniqlash uchun status, javob tanasi va sarlavhalari, keep-alive, worker soni, CPU sarfi va versiyalarni solishtiring. Ikkala runtime'da ham garbage collector bor. Tor joy event loop, rejalashtirish yoki ilova kodida ekanini ajratish uchun profil kerak. Asl handlerlar va apparat sozlamalari berilmagan. Jadval skrinshotdagi o'lchovni ifodalaydi.</p>
-<p>O'z dasturlaringizni solishtirganda endpoint, javob baytlari va ulanish siyosatini bir xil qiling. Har bir serverni avval qizdiring, ishga tushirish tartibini almashtiring va har bir holatni takrorlang. RPS va p95/p99 yonida muvaffaqiyatli statuslar, timeout hamda qolgan xatolarni ko'rsating. 14-bo'lim serverlari javobdan keyin ulanishni yopadi, shuning uchun yangi ulanish ochish vaqti ham o'lchanadi. Yuk yuboruvchi klient server bilan bir mashinada bo'lsa, ular CPU'ni bo'lishadi.</p>
+<p>Bu ikki sinovda Go endpoint'ining throughput qiymati taxminan 22.5 baravar yuqori chiqqan. Umumiy natijani terminaldagi <code>Requests/sec</code> qatoridan oling. Yuqoridagi <code>Thread Stats</code> alohida thread'lar statistikasini ko'rsatadi. Uzatilgan baytlar hajmi ham farq qilgan. Sababini tekshirish uchun status, body, header'lar, keep-alive, worker'lar soni, CPU sarfi va versiyalarni solishtirish kerak. Ikkala runtime'da ham garbage collector bor. Bottleneck event loop, scheduler yoki handler ichidami - buni profiling ko'rsatadi. Asl handler'lar va apparat sozlamalari berilmagan.</p>
+<p>Taqqoslashda endpoint, response hajmi va connection reuse siyosatini bir xil qiling. Har bir serverga avval warm-up uchun request yuboring. Keyin test tartibini almashtirib, har birini bir necha marta takrorlang. RPS bilan birga p95 va p99 latency, muvaffaqiyatli javoblar, timeout va boshqa xatolarni yozing. 14-bo'limdagi origin har bir javobdan keyin connection'ni yopadi, demak o'lchovga keyingi connection'ni ochish vaqti ham kiradi. Load generator va server bitta host'da ishlasa, ikkalasi ham shu host'ning CPU resursidan foydalanadi.</p>
 <h2>Manbalar</h2>
 <ul>
 <li><a href="https://www.rfc-editor.org/rfc/rfc9293">TCP</a>, <a href="https://www.rfc-editor.org/rfc/rfc1034">DNS</a>, <a href="https://www.rfc-editor.org/rfc/rfc9110">HTTP</a>, <a href="https://www.rfc-editor.org/rfc/rfc8446">TLS</a>, <a href="https://www.rfc-editor.org/rfc/rfc9000">QUIC</a>, <a href="https://www.rfc-editor.org/rfc/rfc6455">WebSocket</a>.</li>
