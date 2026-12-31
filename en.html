@@ -1,0 +1,634 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Networking Handbook</title><link rel="stylesheet" href="reader.css"><script src="reader.js" defer></script></head>
+<body><a class="skip" href="#book">Skip to content</a>
+<header><a href="#book">Networking Handbook</a><div class="controls"><nav class="languages" aria-label="Language"><a href="index.html" lang="uz" hreflang="uz" aria-label="O'zbekcha">UZ</a><a href="en.html" lang="en" hreflang="en" aria-current="page" aria-label="English">EN</a></nav>
+<a href="https://github.com/akarshiev/networking-handbook">GitHub</a></div></header>
+<div class="layout"><aside><nav aria-label="Contents"><b>Contents</b><a href="#linux">1. Linux, terminals and sockets</a><a href="#models">2. Network models and addressing</a><a href="#tcp">3. TCP and reliable delivery</a><a href="#udp">4. UDP datagrams</a><a href="#dns">5. DNS and caching</a><a href="#http">6. HTTP requests and responses</a><a href="#tls">7. TLS and HTTPS</a><a href="#rest">8. REST APIs</a><a href="#browser">9. Building a simple browser</a><a href="#quic">10. QUIC and HTTP/3</a><a href="#security">11. Network security</a><a href="#backend">12. Backend infrastructure</a><a href="#journey">13. From the user to the server</a><a href="#build">14. Build a server and proxy</a><a href="#realtime">15. Real-time systems</a><a href="#wrk">16. Benchmark with wrk</a></nav></aside>
+<main id="book"><h1>Networking notes</h1>
+<p>Abdukarim Qarshiyev</p>
+<p>Follow a page request from a Linux process to a backend service. Each lesson pairs an English explanation with its Uzbek counterpart. Both use the same packets, commands and diagrams.</p>
+<h2>Learning roadmap</h2>
+<ul>
+<li>Locate the two ends of a connection (1-2).</li>
+<li>Trace how bytes reach the browser (3-7).</li>
+<li>Read an API response and follow a redirect (8-9).</li>
+<li>Compare transports and trace a backend request (10-12).</li>
+<li>Trace the request, build the server, run service-to-service calls and measure the result (13-16).</li>
+</ul>
+<h2>Practice roadmap</h2>
+<ul>
+<li>Run the local HTTP exercise in section 6. Identify the status line, headers and first byte of the body.</li>
+<li>In the TCP diagram, predict the ACK for five data bytes instead of three.</li>
+<li>Compare two DNS answers and their remaining TTL in section 5.</li>
+</ul>
+<h2>Contents</h2>
+<ol>
+<li><a href="#linux">Linux, terminals and sockets</a></li>
+<li><a href="#models">Network models and addressing</a></li>
+<li><a href="#tcp">TCP and reliable delivery</a></li>
+<li><a href="#udp">UDP datagrams</a></li>
+<li><a href="#dns">DNS and caching</a></li>
+<li><a href="#http">HTTP requests and responses</a></li>
+<li><a href="#tls">TLS and HTTPS</a></li>
+<li><a href="#rest">REST APIs</a></li>
+<li><a href="#browser">Building a simple browser</a></li>
+<li><a href="#quic">QUIC and HTTP/3</a></li>
+<li><a href="#security">Network security</a></li>
+<li><a href="#backend">Backend infrastructure</a></li>
+<li><a href="#journey">From the user to the server</a></li>
+<li><a href="#build">Build a server and proxy</a></li>
+<li><a href="#realtime">Real-time systems</a></li>
+<li><a href="#wrk">Benchmark with wrk</a></li>
+</ol>
+<h2 id="linux">1. Linux, terminals and sockets</h2>
+<p>A process refers to open files, pipes and sockets by small integers called file descriptors. In a typical shell, 0 is standard input, 1 is output and 2 is error output. A pipe connects one process's output to another's input. A TCP server keeps a listening socket open. Each successful <code>accept()</code> returns a separate descriptor for one connection. A descriptor leak can prevent new connections even when the machine still has memory.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What to look for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pwd</code>, <code>ls -l</code>, <code>cd</code></td>
+<td>Working directory, file permissions and navigation</td>
+</tr>
+<tr>
+<td><code>less app.log</code>, <code>rg 'timeout' app.log</code></td>
+<td>Read a log and locate matching lines</td>
+</tr>
+<tr>
+<td><code>ss -ltn</code></td>
+<td>Listening TCP sockets with numeric ports</td>
+</tr>
+<tr>
+<td><code>ls /proc/$$/fd</code>, <code>ulimit -n</code></td>
+<td>Shell descriptors and the current soft limit</td>
+</tr>
+<tr>
+<td><code>ps -p $$</code>, <code>tmux ls</code></td>
+<td>Current shell process and saved terminal sessions</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="models">2. Network models and addressing</h2>
+<p><img src="images/diagrams/client-server-peers.png" alt="Client-server and peer-to-peer topologies" /></p>
+<p>In the left picture each device receives data from the server. On the right, peers can forward parts they already hold. A peer may therefore act as both client and server. A hybrid design can use a central directory to find peers while leaving data transfer to the peers.</p>
+<h3>One packet, several addresses</h3>
+<p>In OSI terms, bits travel over the physical medium, a link frame reaches the next hop, an IP packet identifies the destination and a transport header identifies the port. Presentation, session and application functions sit above transport. On Ethernet, ARP resolves the next hop's IPv4 address to a MAC address. For an off-subnet destination that is normally the gateway's MAC. DHCP can lease an IP address, prefix, gateway and DNS settings. Static configuration supplies them directly.</p>
+<pre><code class="language-text">Client                 NAT/PAT gateway          Server
+192.168.1.8:52101  -&gt;  203.0.113.7:61001  -&gt;  198.51.100.4:443
+</code></pre>
+<p>The OS selects an ephemeral source port. TCP distinguishes connections by the two IP addresses and two ports. PAT records the translation so replies reach the same client. Port forwarding adds a configured mapping for incoming traffic, for example public port 8443 to an internal service on 443.</p>
+<h3>Choose the next hop</h3>
+<p>A host at <code>192.0.2.18/27</code> has 27 network bits and five host bits. Its subnet covers .0 through .31 (.0 is the network address and .31 is the IPv4 broadcast). To reach .28 it resolves the peer on the link. To reach .34 it consults the routing table and, for a default route via .1, resolves .1 instead. The IP destination remains .34. An Ethernet switch forwards frames inside a VLAN using MAC addresses. A router forwards packets between subnets using prefixes.</p>
+<pre><code class="language-python">from ipaddress import ip_interface, ip_address
+host = ip_interface(&quot;192.0.2.18/27&quot;)
+print(host.network, host.network.broadcast_address)  # 192.0.2.0/27 192.0.2.31
+print(ip_address(&quot;192.0.2.34&quot;) in host.network)     # False
+</code></pre>
+<h2 id="tcp">3. TCP and reliable delivery</h2>
+<p><img src="images/diagrams/tcp-sequence.svg" alt="TCP handshake and cumulative acknowledgement" /></p>
+<p><a href="images/diagrams/tcp-sequence.excalidraw">Editable TCP diagram</a></p>
+<p>TCP presents an ordered byte stream. In the diagram, SYN consumes one sequence number. Three bytes starting at 101 occupy positions 101-103. ACK 104 means the receiver expects byte 104 next. With five bytes the ACK would be 106. Each direction has its own sequence space. FIN closes one direction cleanly while RST aborts the connection.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header and checksum</td>
+<td>The header carries ports, sequence and ACK numbers, flags, receive window and checksum. The checksum detects many accidental transmission errors.</td>
+</tr>
+<tr>
+<td>RTT and loss</td>
+<td>Round-trip time includes travel in both directions. ACK timing helps the sender estimate when to retransmit lost data.</td>
+</tr>
+<tr>
+<td>MTU, MSS, PMTUD</td>
+<td>A path with MTU 1500 allows 1460 TCP payload bytes with 20-byte IPv4 and TCP headers each. Options and tunnels can reduce the payload. Path MTU discovery finds a usable packet size along the route.</td>
+</tr>
+<tr>
+<td>Buffers and flow control</td>
+<td>The receive window limits outstanding data to what the receiver can buffer. A slow reader can advertise a zero window.</td>
+</tr>
+<tr>
+<td>Congestion and slow start</td>
+<td>The congestion window also limits outstanding data. Slow start grows it rapidly as ACKs arrive. Later growth and responses to loss depend on the congestion controller.</td>
+</tr>
+<tr>
+<td>Head-of-line blocking</td>
+<td>A gap delays delivery of later bytes on the same stream until the gap is filled.</td>
+</tr>
+<tr>
+<td>TCP Fast Open</td>
+<td>When both ends support it, a returning client can include data in its SYN. Applications must account for possible replay of early data.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Small writes and delayed ACKs</h3>
+<p>Suppose a client writes a length prefix, then immediately writes a two-byte command. TCP can combine both writes into one segment or split them. While earlier bytes remain unacknowledged, Nagle's algorithm can hold a small write. The peer can also briefly delay an ACK while waiting for more data or an outgoing reply. If the peer needs the command before it can reply, the two waits can add visible latency. Try writing the complete command together. Compare latency and segment counts before choosing <code>TCP_NODELAY</code>.</p>
+<h3>Listening backlog</h3>
+<p>On Linux, established connections can wait in the listening socket's accept queue until the application accepts them. If this queue grows during a burst, compare the arrival rate with the application's accept rate. A larger backlog can absorb a short burst. Sustained growth calls for finding the bottleneck. Half-open handshakes are tracked separately.</p>
+<h2 id="udp">4. UDP datagrams</h2>
+<p>UDP preserves message boundaries. Two sends produce two datagrams. Each may arrive, arrive late, be duplicated or disappear independently. The UDP header has source and destination ports, length and checksum. An application that needs retries, ordering or congestion control must arrange them. DNS commonly uses UDP for small queries. QUIC adds reliable streams over UDP.</p>
+<h2 id="dns">5. DNS and caching</h2>
+<p><img src="images/diagrams/dns-lookup.svg" alt="Resolver follows referrals" /></p>
+<p><a href="images/diagrams/dns-lookup.excalidraw">Editable DNS diagram</a></p>
+<p>A client asks a recursive resolver for a final answer. With an empty cache, the resolver can query a root server, follow its referral to the TLD server, then ask the domain's authoritative server. These iterative queries are made by the resolver. A cached delegation skips part of the journey. A cached answer can skip all three upstream queries.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A / AAAA</td>
+<td>IPv4 / IPv6 address</td>
+</tr>
+<tr>
+<td>CNAME</td>
+<td>Alias pointing to another name</td>
+</tr>
+<tr>
+<td>MX</td>
+<td>Mail exchanger and preference</td>
+</tr>
+<tr>
+<td>NS / SOA</td>
+<td>Zone name servers / zone authority metadata</td>
+</tr>
+<tr>
+<td>TXT / PTR</td>
+<td>Text metadata / reverse lookup</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-sh">dig +noall +answer example.com A
+dig +noall +answer example.com A
+dig +trace example.com
+nslookup -type=MX example.com
+</code></pre>
+<p>Read a <code>dig</code> answer from left to right as name, remaining TTL in seconds, class, type and value. Different caches can return different answers during a DNS change because their earlier TTLs expire at different times. A shorter remaining TTL on the second query is consistent with a cache hit. Equal values alone do not establish a cache miss.</p>
+<h2 id="http">6. HTTP requests and responses</h2>
+<p>The client selects a method and a request target. The server returns a status, headers and, when allowed, a body. HTTP/1.1 separates the header block from the body with a blank line. A 404 tells you an HTTP server answered, so troubleshooting can start with the requested path. A connection refusal happens earlier.</p>
+<h3>Read a real response</h3>
+<p>Run the first block in a terminal. Run the second in another terminal on the same machine. Stop the server with Ctrl+C.</p>
+<pre><code class="language-sh">demo_dir=$(mktemp -d)
+printf 'salom\n' &gt; &quot;$demo_dir/hello.txt&quot;
+python3 -m http.server 8000 --bind 127.0.0.1 --directory &quot;$demo_dir&quot;
+</code></pre>
+<pre><code class="language-sh">curl -i http://127.0.0.1:8000/hello.txt
+curl -I http://127.0.0.1:8000/hello.txt
+curl -i http://127.0.0.1:8000/missing
+</code></pre>
+<p>The first request returns 200 and six body bytes including the newline. HEAD shows headers without transferring the body. The last request returns 404. In general, 1xx signals progress, 2xx success, 3xx redirection or cache validation, 4xx a problem with the request and 5xx a server-side failure.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Header</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Host</td>
+<td>Selects the intended host on a shared HTTP/1.1 server.</td>
+</tr>
+<tr>
+<td>Content-Type</td>
+<td>Identifies the media type and sometimes a text charset.</td>
+</tr>
+<tr>
+<td>Content-Length</td>
+<td>Counts bytes. For a compressed representation it counts the compressed bytes.</td>
+</tr>
+<tr>
+<td>Transfer-Encoding</td>
+<td>HTTP/1.1 chunked framing lets the sender stream a body of initially unknown length. A zero-size chunk ends the data.</td>
+</tr>
+<tr>
+<td>Accept-Encoding / Content-Encoding</td>
+<td>The client lists supported encodings. The server names the one used, such as gzip.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Keep-alive and stateless requests</h3>
+<p>Two requests can share one HTTP/1.1 connection and save a second TCP handshake. The server must still determine the caller and permissions for each request. To observe reuse, run the local server below in the directory containing <code>hello.txt</code>, then run curl in a second terminal. Look for the connection reuse message before the second GET. This exercise uses Python 3.11 or newer.</p>
+<pre><code class="language-sh">python3 -m http.server --protocol HTTP/1.1 --bind 127.0.0.1 8001
+</code></pre>
+<pre><code class="language-sh">curl --noproxy '*' -v -o /dev/null http://127.0.0.1:8001/hello.txt -o /dev/null http://127.0.0.1:8001/hello.txt
+</code></pre>
+<p>For a packet-level view, capture your own exercise on the loopback interface in Wireshark. Apply the display filter <code>tcp.port == 8001</code>. Find the handshake, then the two GET requests on the same TCP stream. A separate <code>ping</code> measures ICMP reachability, while curl exercises the HTTP service.</p>
+<h2 id="tls">7. TLS and HTTPS</h2>
+<p>With HTTPS over TCP, TLS runs between the TCP connection and HTTP. During a typical certificate-based handshake, the server presents a certificate chain and proves possession of the matching private key. The client checks the hostname, validity period and chain against its trust store. The peers establish symmetric traffic keys to protect application data. A digital signature authenticates a signed message. Encryption protects its confidentiality. SSL is the historical predecessor of TLS.</p>
+<pre><code class="language-sh">openssl s_client -connect example.com:443 -servername example.com -verify_hostname example.com -verify_return_error &lt;/dev/null
+</code></pre>
+<p>SNI selects the hostname during negotiation. Read the negotiated protocol and verification result before interpreting any HTTP error.</p>
+<h2 id="rest">8. REST APIs</h2>
+<p>Model resources with stable names such as <code>/books/27</code>. Each request carries the information needed to process it. GET reads a representation. POST to <code>/books</code> can create a book, returning 201 and its Location. PUT replaces the state at a known URL, PATCH describes an update, and DELETE removes the resource.</p>
+<p>Idempotency concerns the intended effect of repeating a request. Two identical PUTs can leave a book in the same state. Repeating a creation POST after a timeout may create a second book unless the API deduplicates it. For long lists, offset pagination is easy to navigate but inserts can shift page boundaries. A cursor based on a stable order and unique tie-breaker can resume after the last item. Compression reduces large JSON responses at the cost of CPU.</p>
+<h3>Benchmarking pagination</h3>
+<p>To choose between 20 and 100 rows per page, fetch the same 100 rows under both settings. Keep the dataset, concurrency, connection reuse and cache state comparable. Record requests made, bytes transferred, time to first page and time to the final row. Over repeated runs report p95 latency together with failures. A fast first page can still mean a slow full export.</p>
+<h2 id="browser">9. Building a simple browser</h2>
+<p><img src="images/diagrams/browser-redirect.svg" alt="Relative redirect followed by rendering" /></p>
+<p><a href="images/diagrams/browser-redirect.excalidraw">Editable browser diagram</a></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. URL</td>
+<td>Split the scheme, hostname, port, path and query. For an empty path send a slash. The fragment stays in the browser.</td>
+</tr>
+<tr>
+<td>2. Connection</td>
+<td>Resolve the host, connect to the port and establish TLS for HTTPS. Set a timeout.</td>
+</tr>
+<tr>
+<td>3. Request</td>
+<td>Send the request line and Host header, including a non-default port when applicable.</td>
+</tr>
+<tr>
+<td>4. Response</td>
+<td>A single socket read may contain only part of a header or body. Read the framed message, bound its size and decode text using its charset.</td>
+</tr>
+<tr>
+<td>5. Navigation</td>
+<td>Resolve Location and clicked links against the current page URL. Limit redirects. Pass the final URL to the HTML renderer as the base.</td>
+</tr>
+<tr>
+<td>6. GUI</td>
+<td>Fetch in a worker, deliver the result through a queue and update the page on the UI thread. Ignore an old response when a newer navigation has started.</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python">from urllib.parse import urljoin, urlsplit
+
+url = &quot;https://example.com:8443/books?id=27#reviews&quot;
+parts = urlsplit(url)
+print(parts.hostname, parts.port, parts.path, parts.query)
+# example.com 8443 /books id=27
+print(urljoin(url, &quot;/guide&quot;))
+# https://example.com:8443/guide
+</code></pre>
+<h2 id="quic">10. QUIC and HTTP/3</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTTP/1.1</td>
+<td>Browsers can reuse TCP connections and open several in parallel. With pipelining, responses on one connection must arrive in request order.</td>
+</tr>
+<tr>
+<td>HTTP/2</td>
+<td>Frames from several streams share one TCP connection. A lost TCP segment can delay delivery of frames from any stream behind that gap.</td>
+</tr>
+<tr>
+<td>HTTP/3</td>
+<td>HTTP uses QUIC streams over UDP with TLS 1.3. Loss on one stream can be repaired while another stream delivers available data. Streams still share congestion limits.</td>
+</tr>
+</tbody>
+</table></div>
+<p>When a phone moves from Wi-Fi to mobile data, its IP and port can change. QUIC connection IDs let endpoints recognize the connection on the new path. The new path must be validated for migration to succeed.</p>
+<h2 id="security">11. Network security</h2>
+<p>Place controls where the relevant information is visible. A firewall can restrict source networks and ports. Network access control governs device admission, and a VPC separates network segments. A reverse proxy or WAF can inspect HTTP after TLS termination. The application still checks identity, permissions and input for every protected operation. An authenticated SSH tunnel can carry maintenance traffic to an internal service.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Observation</th>
+<th>Defensive interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unexpected certificate or HTTP downgrade</td>
+<td>Check the requested name, trust chain and HTTPS policy. HSTS helps browsers enforce HTTPS.</td>
+</tr>
+<tr>
+<td>Unexpected ARP or DNS mapping</td>
+<td>Compare against known gateway and authoritative DNS data. Investigate configuration changes and possible spoofing.</td>
+</tr>
+<tr>
+<td>Large SYN backlog, UDP volume or many slow connections</td>
+<td>Compare traffic with normal demand. Apply connection deadlines, capacity limits and upstream filtering as appropriate. Distributed floods may involve botnets.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="backend">12. Backend infrastructure</h2>
+<p>Follow <code>GET /books/27</code>. A reverse proxy accepts the public connection, terminates TLS and routes the request to a healthy backend. A forward proxy acts on behalf of an outgoing client. Load balancers can use round robin for similar instances, weights for unequal capacity or least connections for uneven workloads.</p>
+<p><img src="images/diagrams/layer7-routing.png" alt="Layer 7 routing by request path" /></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cache</td>
+<td>Look up book 27 in Redis. On a miss, read the database and cache the result with an expiry. After an update, invalidate or refresh the key to limit stale reads.</td>
+</tr>
+<tr>
+<td>Rate limit</td>
+<td>Bound requests per client in a time window. A token bucket allows a limited burst. HTTP 429 can tell the client to slow down.</td>
+</tr>
+<tr>
+<td>Circuit breaker</td>
+<td>Repeated dependency failures open the circuit. Requests fail quickly until a half-open trial succeeds and closes it again.</td>
+</tr>
+<tr>
+<td>Minimal HTTP server</td>
+<td>Accept a TCP connection, parse the request line and headers within size limits, read the framed body, dispatch the method and write a complete response.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Following a request through a proxy</h3>
+<p>An L4 balancer selects a backend for a transport connection. An L7 HTTP proxy can select a backend for each request using the host or path. For example, route <code>/images/</code> to a cache and <code>/orders/</code> to an application. A small reverse proxy first checks the request against policy, selects a healthy upstream, forwards the request with a deadline, then streams the response back. A timeout at the upstream and a local rate-limit rejection are different events in the logs. <a href="labs/go-proxy/proxy.go">Go proxy example</a></p>
+<h3>Sharing capacity fairly</h3>
+<p>A single busy tenant can consume a shared quota. With a token bucket per tenant, capacity 10 and refill 2/s, an idle tenant can send ten requests immediately, then regain one token every half second. A leaky-bucket queue instead releases work at a steady rate and rejects arrivals when full. If three proxy instances share a quota in Redis, refill, check and debit must be atomic. Otherwise two instances can both spend the same last token.</p>
+<h2 id="journey">13. From the user to the server</h2>
+<p>Consider a fresh HTTPS visit to <code>/books/27</code> over HTTP/1.1, with an edge proxy and no cached page. Each row identifies the next decision and the evidence available at that boundary.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>URL and DNS</td>
+<td>The browser splits host, path and query. The resolver supplies candidate addresses. Check DNS records and TTL when the wrong address appears.</td>
+</tr>
+<tr>
+<td>Route and link</td>
+<td>The host picks a route by destination prefix, typically the most specific match. On Ethernet it finds the next hop's link address using ARP for IPv4 or Neighbor Discovery for IPv6. Routers select the next hop again.</td>
+</tr>
+<tr>
+<td>TCP and TLS</td>
+<td>A client port and server port identify the endpoints. TCP establishes the stream. TLS verifies the service identity and negotiates keys. A reused connection can skip this setup.</td>
+</tr>
+<tr>
+<td>Edge and app</td>
+<td>The proxy chooses an upstream and starts a deadline. The app authenticates, authorizes the book lookup, then reads cache or database. Propagate a request ID across these hops.</td>
+</tr>
+<tr>
+<td>Return and render</td>
+<td>The status and first response bytes reach the browser before the last byte. Parsing HTML can trigger more requests for CSS, scripts and images. The Network waterfall separates these from the original document.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>Tools by question</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Tool and example</th>
+<th>Read the result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ip route get 192.0.2.1</code>, <code>ip neigh</code></td>
+<td>Linux route, interface and cached neighbor entries</td>
+</tr>
+<tr>
+<td><code>dig example.com AAAA</code>, <code>getent ahosts example.com</code></td>
+<td>Compare a DNS query with the OS name-service view</td>
+</tr>
+<tr>
+<td><code>ping -c 3 127.0.0.1</code>, <code>traceroute example.com</code></td>
+<td>Echo RTT and responding hops. Missing replies can reflect filtering</td>
+</tr>
+<tr>
+<td><code>ss -ltn</code>, <code>nc -vz 127.0.0.1 9001</code></td>
+<td>Is the port listening, and can a TCP connection open?</td>
+</tr>
+<tr>
+<td><code>curl -v http://127.0.0.1:8080/hello</code></td>
+<td>Inspect the method, host, status and headers before looking at timings</td>
+</tr>
+<tr>
+<td>Wireshark, <code>tcp.port == 9001</code></td>
+<td>Filter local lab traffic and inspect the handshake and data direction</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-sh">curl -sS -o /dev/null -w 'dns=%{time_namelookup} tcp=%{time_connect} tls=%{time_appconnect} first=%{time_starttransfer} total=%{time_total}\n' https://example.com/
+</code></pre>
+<p>These are cumulative seconds from curl's start. On a fresh direct connection, subtract TCP time from TLS time to estimate the TLS phase. Time to first byte also includes transit and upstream work. Use service logs or traces to separate application and database time.</p>
+<h2 id="build">14. Build a server and proxy</h2>
+<p>Build one request path with interchangeable implementations. The client calls the proxy on 8080. The proxy makes a separate TCP connection to the origin on 9001. Run commands from the repository root, choosing one origin and one proxy in separate terminals. Both origins implement a small GET-only HTTP/1.x service and close after each response.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Run</th>
+<th>Design</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="labs/request-path/origin.py">Python origin</a></td>
+<td><code>python3 labs/request-path/origin.py</code></td>
+<td>Read bounded lines, find the blank line, route and serialize the response</td>
+</tr>
+<tr>
+<td><a href="labs/request-path/origin.go">Go origin</a></td>
+<td><code>go run labs/request-path/origin.go</code></td>
+<td>TCP accept loop, one goroutine per connection, standard HTTP parser and explicit response framing</td>
+</tr>
+<tr>
+<td><a href="labs/request-path/proxy.py">Python reverse proxy</a></td>
+<td><code>python3 labs/request-path/proxy.py</code></td>
+<td>A fixed upstream, GET path and query forwarding, a 64 KiB text response limit</td>
+</tr>
+<tr>
+<td><a href="labs/go-proxy/proxy.go">Go reverse proxy</a></td>
+<td><code>(cd labs/go-proxy &amp;&amp; UPSTREAMS=http://127.0.0.1:9001 go run .)</code></td>
+<td>Middleware, round robin for multiple configured upstreams, streaming responses</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-sh">curl -i http://127.0.0.1:9001/hello
+curl -i 'http://127.0.0.1:8080/hello?lang=uz'
+curl -i http://127.0.0.1:8080/missing
+</code></pre>
+<p>Expect 200 with six body bytes (<code>salom</code> plus a newline) for the first two requests, then 404. Stop only the origin and repeat the second request. A 502 now comes from the proxy because its upstream connection failed. The Go demo also has a five-request rate limit per window by default. A 429 is a separate outcome from a failed connection.</p>
+<h2 id="realtime">15. Real-time systems</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>WebSocket</td>
+<td>In a chat, either endpoint can send a message on an open WebSocket. Give messages IDs. On reconnect, the client can request messages after the last ID it saw. Bound the send queue for slow readers.</td>
+</tr>
+<tr>
+<td>Service communication</td>
+<td>Checkout may need an immediate stock reservation via request and response. Sending the receipt can follow asynchronously. If a queue delivers the same order event twice, use its ID to prevent duplicate receipts.</td>
+</tr>
+<tr>
+<td>Tunneling</td>
+<td>A tunnel carries an inner stream over an outer connection. In a managed service link, authenticate both endpoints, restrict permitted destinations and close both sides when the session ends. The outer connection and inner service can fail independently.</td>
+</tr>
+</tbody>
+</table></div>
+<h3>WebSocket room</h3>
+<p>A browser starts an HTTP/1.1 WebSocket handshake. If the server accepts the upgrade it returns 101. The connection then carries frames in both directions. A text message may span frames, and a socket read may end in the middle of a frame. The library handles framing, masking and ping/pong. Our server handles room membership and broadcasts. Open a listening client before sending a message from another terminal.</p>
+<pre><code class="language-sh">python3 -m venv .venv
+.venv/bin/python -m pip install 'aiohttp&gt;=3.9,&lt;4'
+.venv/bin/python labs/request-path/chat.py
+</code></pre>
+<pre><code class="language-sh"># Terminal 2: listen
+.venv/bin/python labs/request-path/chat.py client
+# Terminal 3: send
+.venv/bin/python labs/request-path/chat.py client salom
+</code></pre>
+<p>Both clients should print <code>salom</code>. A disconnected client misses broadcasts. For a persistent room, store a sequence number with each message and let returning clients request the gap. With multiple servers, use a shared message feed to reach clients connected to other instances. <a href="labs/request-path/chat.py">Room and client code</a></p>
+<h3>Service boundaries and replay</h3>
+<pre><code class="language-text">Client                  Checkout :9100                    Stock :9101
+  | GET /quote/27           |                                 |
+  |------------------------&gt;| GET /stock/27 + X-Request-ID    |
+  |                         |--------------------------------&gt;|
+  |                         | 200 {&quot;available&quot;: 3}            |
+  | 200 {&quot;in_stock&quot;: true,  |&lt;--------------------------------|
+  |      &quot;item&quot;: 27}        |                                 |
+  |&lt;------------------------|                                 |
+</code></pre>
+<p>For a real synchronous hop, run the stock and checkout services in separate terminals and call checkout. It queries stock over HTTP, carries a request ID and returns JSON. Stop stock and repeat: checkout now returns 502. The read indicates current availability. An actual reservation would need an atomic inventory update. <a href="labs/request-path/services.py">Two-service HTTP example</a></p>
+<pre><code class="language-sh"># Terminal 1
+python3 labs/request-path/services.py stock
+# Terminal 2
+python3 labs/request-path/services.py checkout
+# Terminal 3
+curl -i http://127.0.0.1:9100/quote/27
+# {&quot;item&quot;: 27, &quot;in_stock&quot;: true}
+</code></pre>
+<p>Match the response's <code>X-Request-ID</code> to both terminal logs. A successful request produces one stock lookup and one quote. If stock refuses the connection, checkout returns 502. If stock accepts but takes too long to respond, checkout returns 504. In both cases the caller gets an explicit failure rather than an incorrect stock count.</p>
+<h3>Asynchronous delivery</h3>
+<p>Checkout needs a stock reservation before it confirms an order. Give that synchronous call a deadline within the caller's remaining time budget. If a reply is lost after reservation, reconcile using the same order ID. A receipt can arrive later. Commit the order and an outbox event together, then have a worker deliver the event. A crash between the receipt commit and the delivery acknowledgement can cause redelivery.</p>
+<pre><code class="language-sh">python3 labs/request-path/outbox.py
+# delivery 1: 1 receipt(s) created
+# delivery 2: 0 receipt(s) created
+</code></pre>
+<p>The demo uses two independent SQLite stores and simulates message delivery in one process. A unique event ID on the receiving side makes the second delivery harmless. To diagnose a delayed receipt, follow one order ID across the request log, pending outbox and receipt store. <a href="labs/request-path/outbox.py">Transaction and replay code</a></p>
+<h3>Build a local tunnel</h3>
+<pre><code class="language-text">curl -&gt; TCP 127.0.0.1:9081 -&gt; [length | bytes] -&gt; Unix socket
+                                                       |
+       HTTP origin 127.0.0.1:9001 &lt;- decoded TCP bytes &lt;-+
+</code></pre>
+<p>Start either origin from section 14. The tunnel inlet takes bytes from the client and sends frames through a private Unix socket. The outlet reads the two-byte big-endian length, reads exactly that many bytes and forwards them to the fixed origin. Replies take the same path in reverse. A zero-length frame closes the sending half so that a client can finish writing and still read a reply. This local Unix exercise uses Python 3.11+ and a 15-second session deadline.</p>
+<pre><code class="language-sh">python3 labs/request-path/tunnel.py
+# Another terminal
+curl -i http://127.0.0.1:9081/hello
+</code></pre>
+<p>The expected response is 200 with the body <code>salom</code>. The tunnel forwards bytes without interpreting the HTTP path. The reverse proxy in section 14 parses the request and can make routing decisions from it. <a href="labs/request-path/tunnel.py">Tunnel encoder, decoder and relay</a></p>
+<h2 id="wrk">16. Benchmark with wrk</h2>
+<p>Start with a single successful request and a short baseline on your local origin. A load test measures behavior at a chosen demand. A stress test increases demand in controlled steps to find where latency, errors or throughput change. Record that transition as well as the peak. Stop the run if the machine or service exceeds the limits chosen for the experiment.</p>
+<pre><code class="language-sh"># Section 14 local origin
+curl -i http://127.0.0.1:9001/hello
+wrk -t1 -c2 -d1s http://127.0.0.1:9001/hello
+wrk -t1 -c4 -d5s --latency http://127.0.0.1:9001/hello
+</code></pre>
+<p>In the recorded Express.js and Go comparison, each server ran separately at the same local address. The recorded command was:</p>
+<pre><code class="language-sh">wrk -t4 -c400 -d30 http://localhost:8080
+</code></pre>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Explanation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-t4</code></td>
+<td>Four client-side load-generator threads.</td>
+</tr>
+<tr>
+<td><code>-c400</code></td>
+<td>400 total concurrent connections shared across those threads.</td>
+</tr>
+<tr>
+<td><code>-d30</code></td>
+<td>Target run duration of 30 seconds. Use the printed elapsed time for rates.</td>
+</tr>
+<tr>
+<td><code>--latency</code></td>
+<td>Add percentile detail in a new run.</td>
+</tr>
+</tbody>
+</table></div>
+<p><img src="images/diagrams/express-go-wrk.png" alt="Original terminal output for the local Express.js and Go runs" /></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Observed metric</th>
+<th style="text-align:right">Express.js</th>
+<th style="text-align:right">Go</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Completed requests</td>
+<td style="text-align:right">248,050</td>
+<td style="text-align:right">5,586,256</td>
+</tr>
+<tr>
+<td>Elapsed</td>
+<td style="text-align:right">30.04 s</td>
+<td style="text-align:right">30.10 s</td>
+</tr>
+<tr>
+<td>Requests per second</td>
+<td style="text-align:right">8,257.52</td>
+<td style="text-align:right">185,605.75</td>
+</tr>
+<tr>
+<td>Average latency</td>
+<td style="text-align:right">50.74 ms</td>
+<td style="text-align:right">2.60 ms</td>
+</tr>
+<tr>
+<td>Maximum observed latency</td>
+<td style="text-align:right">1.99 s</td>
+<td style="text-align:right">42.20 ms</td>
+</tr>
+<tr>
+<td>Reported timeouts</td>
+<td style="text-align:right">214</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>For these two runs the Go endpoint completed about 22.5 times as many requests per second. The screenshot gives the overall <code>Requests/sec</code> below the thread statistics. It also shows different transfer totals. To interpret the gap, compare status, payload and headers, keep-alive behavior, worker count, CPU use and versions. Both runtimes have garbage collection. Profiling is needed to attribute a bottleneck to the event loop, scheduling or application code. The original handlers and hardware settings are unspecified, so the screenshot is a recorded observation.</p>
+<p>To compare your own implementations, use the same endpoint, response bytes and connection policy. Warm up each server, alternate their run order and repeat each configuration. Keep successful statuses, timeout and other errors alongside RPS and p95/p99. The teaching origins in section 14 close each response, so their timings include fresh connections. Running the load generator on the same host also shares CPU capacity with the server.</p>
+<h2>Reading and illustration credits</h2>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc9293">TCP</a>, <a href="https://www.rfc-editor.org/rfc/rfc1034">DNS</a>, <a href="https://www.rfc-editor.org/rfc/rfc9110">HTTP</a>, <a href="https://www.rfc-editor.org/rfc/rfc8446">TLS</a>, <a href="https://www.rfc-editor.org/rfc/rfc9000">QUIC</a>, <a href="https://www.rfc-editor.org/rfc/rfc6455">WebSocket</a>.</li>
+<li>Layer 7 routing illustration: <a href="https://blog.bytebytego.com/p/how-databricks-implemented-intelligent">ByteByteGo</a>.</li>
+<li>Client-server and P2P illustration from the author's study notes</li>
+</ul>
+</main></div></body></html>

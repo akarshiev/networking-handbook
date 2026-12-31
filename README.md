@@ -107,12 +107,12 @@ print(ip_address("192.0.2.34") in host.network)     # False
 
 | Concept / Tushuncha | English | O'zbekcha |
 |---|---|---|
-| Header and checksum | The header carries ports, sequence and ACK numbers, flags, receive window and checksum. The checksum detects many accidental transmission errors. | Sarlavhada portlar, ketma-ketlik va ACK raqamlari, bayroqlar, qabul oynasi va nazorat yig'indisi bor. Nazorat yig'indisi uzatishdagi ko'plab tasodifiy xatolarni aniqlaydi. |
-| RTT and loss | Round-trip time includes travel in both directions. ACK timing helps the sender estimate when to retransmit lost data. | RTT borib qaytish vaqtini o'lchaydi. ACK kelish vaqti jo'natuvchiga yo'qolgan ma'lumotni qachon takrorlashni hisoblashda yordam beradi. |
+| Header and checksum / Sarlavha va nazorat yig'indisi | The header carries ports, sequence and ACK numbers, flags, receive window and checksum. The checksum detects many accidental transmission errors. | Sarlavhada portlar, ketma-ketlik va ACK raqamlari, bayroqlar, qabul oynasi va nazorat yig'indisi bor. Nazorat yig'indisi uzatishdagi ko'plab tasodifiy xatolarni aniqlaydi. |
+| RTT and loss / RTT va yo'qotish | Round-trip time includes travel in both directions. ACK timing helps the sender estimate when to retransmit lost data. | RTT borib qaytish vaqtini o'lchaydi. ACK kelish vaqti jo'natuvchiga yo'qolgan ma'lumotni qachon takrorlashni hisoblashda yordam beradi. |
 | MTU, MSS, PMTUD | A path with MTU 1500 allows 1460 TCP payload bytes with 20-byte IPv4 and TCP headers each. Options and tunnels can reduce the payload. Path MTU discovery finds a usable packet size along the route. | MTU 1500 bo'lsa, IPv4 va TCP sarlavhalari 20 baytdan joy olganda 1460 bayt yuk sig'adi. Qo'shimcha maydonlar va tunnellar uni kamaytirishi mumkin. PMTUD yo'lga mos paket hajmini aniqlaydi. |
-| Buffers and flow control | The receive window limits outstanding data to what the receiver can buffer. A slow reader can advertise a zero window. | Qabul oynasi yo'ldagi ma'lumotni qabul buferi sig'imiga mos cheklaydi. Sekin o'quvchi nol oynani e'lon qilishi mumkin. |
-| Congestion and slow start | The congestion window also limits outstanding data. Slow start grows it rapidly as ACKs arrive. Later growth and responses to loss depend on the congestion controller. | Tarmoqdagi tirbandlik oynasi ham yo'ldagi ma'lumotni cheklaydi. Slow start paytida ACK kelgani sari oyna tez kengayadi. Keyingi o'sish va yo'qotishga javob boshqaruv algoritmiga bog'liq. |
-| Head-of-line blocking | A gap delays delivery of later bytes on the same stream until the gap is filled. | Oqimdagi yetishmagan bayt tiklanguncha undan keyingi baytlar ilovaga topshirilmaydi. |
+| Buffers and flow control / Buferlar va oqim nazorati | The receive window limits outstanding data to what the receiver can buffer. A slow reader can advertise a zero window. | Qabul oynasi yo'ldagi ma'lumotni qabul buferi sig'imiga mos cheklaydi. Sekin o'quvchi nol oynani e'lon qilishi mumkin. |
+| Congestion and slow start / Tirbandlik va sekin boshlash | The congestion window also limits outstanding data. Slow start grows it rapidly as ACKs arrive. Later growth and responses to loss depend on the congestion controller. | Tarmoqdagi tirbandlik oynasi ham yo'ldagi ma'lumotni cheklaydi. Slow start paytida ACK kelgani sari oyna tez kengayadi. Keyingi o'sish va yo'qotishga javob boshqaruv algoritmiga bog'liq. |
+| Head-of-line blocking / Oqim boshida kutish | A gap delays delivery of later bytes on the same stream until the gap is filled. | Oqimdagi yetishmagan bayt tiklanguncha undan keyingi baytlar ilovaga topshirilmaydi. |
 | TCP Fast Open | When both ends support it, a returning client can include data in its SYN. Applications must account for possible replay of early data. | Ikki tomon ham qo'llasa, qayta ulanuvchi mijoz SYN bilan ma'lumot yuborishi mumkin. Ilova ilk ma'lumot takror kelishi ehtimolini hisobga olishi kerak. |
 
 ### Small writes and delayed ACKs / Kichik xabarlar va kechiktirilgan ACK
@@ -147,7 +147,7 @@ print(ip_address("192.0.2.34") in host.network)     # False
 
 **UZ** Mijoz rekursiv resolverdan yakuniy javob so'raydi. Kesh bo'sh bo'lsa, resolver ildiz serveriga murojaat qiladi, yo'llanma orqali TLD serverini topadi va domen uchun vakolatli serverdan yozuvni oladi. Bu iterativ so'rovlarni resolverning o'zi yuboradi. Delegatsiya keshda bo'lsa, ayrim bosqichlar qisqaradi. Javobning o'zi keshda bo'lsa, uchala tashqi so'rovga ham ehtiyoj qolmaydi.
 
-| Record | English | O'zbekcha |
+| Record / Yozuv | English | O'zbekcha |
 |---|---|---|
 | A / AAAA | IPv4 / IPv6 address | IPv4 / IPv6 manzil |
 | CNAME | Alias pointing to another name | Boshqa nomga yo'naltiruvchi taxallus |
@@ -196,7 +196,7 @@ curl -i http://127.0.0.1:8000/missing
 
 **UZ** Birinchi so'rov 200 va yangi satr belgisi bilan birga olti bayt qaytaradi. HEAD tanani uzatmay, sarlavhalarni ko'rsatadi. Oxirgi so'rov 404 qaytaradi. Umuman, 1xx jarayon davom etishini, 2xx muvaffaqiyatni, 3xx yo'naltirish yoki kesh tekshiruvini, 4xx so'rov bilan bog'liq muammoni, 5xx server tomonidagi xatoni bildiradi.
 
-| Header | English | O'zbekcha |
+| Header / Sarlavha | English | O'zbekcha |
 |---|---|---|
 | Host | Selects the intended host on a shared HTTP/1.1 server. | Bitta HTTP/1.1 serveridagi kerakli hostni ko'rsatadi. |
 | Content-Type | Identifies the media type and sometimes a text charset. | Media turini va ayrim hollarda matn kodlashini bildiradi. |
@@ -288,7 +288,7 @@ print(urljoin(url, "/guide"))
 
 ## 10. QUIC and HTTP/3 / QUIC va HTTP/3
 
-| Version | English | O'zbekcha |
+| Version / Versiya | English | O'zbekcha |
 |---|---|---|
 | HTTP/1.1 | Browsers can reuse TCP connections and open several in parallel. With pipelining, responses on one connection must arrive in request order. | Brauzer TCP ulanishini qayta ishlatishi va parallel ulanishlar ochishi mumkin. Pipelining'da bitta ulanishdagi javoblar so'rovlar tartibida kelishi kerak. |
 | HTTP/2 | Frames from several streams share one TCP connection. A lost TCP segment can delay delivery of frames from any stream behind that gap. | Bir nechta oqim kadrlari bitta TCP ulanishidan o'tadi. TCP segmenti yo'qolsa, bo'shliqdan keyingi istalgan oqim kadrlari kutib qolishi mumkin. |
@@ -324,16 +324,16 @@ print(urljoin(url, "/guide"))
 
 | Decision / Qaror | English | O'zbekcha |
 |---|---|---|
-| Cache | Look up book 27 in Redis. On a miss, read the database and cache the result with an expiry. After an update, invalidate or refresh the key to limit stale reads. | 27-kitobni Redis'dan qidiring. Topilmasa, bazadan o'qing va natijani amal qilish muddati bilan keshlang. Yangilashdan keyin eskirgan javobni cheklash uchun kalitni o'chiring yoki yangilang. |
-| Rate limit | Bound requests per client in a time window. A token bucket allows a limited burst. HTTP 429 can tell the client to slow down. | Vaqt oralig'ida har bir mijoz so'rovlarini cheklang. Token bucket qisqa muddatli ko'payishga ruxsat beradi. HTTP 429 mijozga so'rovlarni sekinlatishni bildirishi mumkin. |
-| Circuit breaker | Repeated dependency failures open the circuit. Requests fail quickly until a half-open trial succeeds and closes it again. | Bog'liq xizmatda takroriy xatolar bo'lsa, zanjir ochiladi. Sinov so'rovi o'tib zanjir yana yopilguncha so'rovlar tezda xato bilan yakunlanadi. |
+| Cache / Kesh | Look up book 27 in Redis. On a miss, read the database and cache the result with an expiry. After an update, invalidate or refresh the key to limit stale reads. | 27-kitobni Redis'dan qidiring. Topilmasa, bazadan o'qing va natijani amal qilish muddati bilan keshlang. Yangilashdan keyin eskirgan javobni cheklash uchun kalitni o'chiring yoki yangilang. |
+| Rate limit / So'rov limiti | Bound requests per client in a time window. A token bucket allows a limited burst. HTTP 429 can tell the client to slow down. | Vaqt oralig'ida har bir mijoz so'rovlarini cheklang. Token bucket qisqa muddatli ko'payishga ruxsat beradi. HTTP 429 mijozga so'rovlarni sekinlatishni bildirishi mumkin. |
+| Circuit breaker / Zanjir uzgichi | Repeated dependency failures open the circuit. Requests fail quickly until a half-open trial succeeds and closes it again. | Bog'liq xizmatda takroriy xatolar bo'lsa, zanjir ochiladi. Sinov so'rovi o'tib zanjir yana yopilguncha so'rovlar tezda xato bilan yakunlanadi. |
 | Minimal HTTP server | Accept a TCP connection, parse the request line and headers within size limits, read the framed body, dispatch the method and write a complete response. | TCP ulanishini qabul qiling, so'rov qatori va sarlavhalarni hajm chegarasida ajrating, xabar tanasini o'qing, metodni bajaring va to'liq javob yozing. |
 
 ### Following a request through a proxy / So'rovni proxy orqali kuzatish
 
 **EN** An L4 balancer selects a backend for a transport connection. An L7 HTTP proxy can select a backend for each request using the host or path. For example, route `/images/` to a cache and `/orders/` to an application. A small reverse proxy first checks the request against policy, selects a healthy upstream, forwards the request with a deadline, then streams the response back. A timeout at the upstream and a local rate-limit rejection are different events in the logs. [Go proxy example](labs/go-proxy/proxy.go)
 
-**UZ** L4 taqsimlagich transport ulanishi uchun backend tanlaydi. L7 HTTP proxy esa har bir so'rov uchun host yoki yo'lga qarab tanlay oladi. Masalan, `/images/` keshga, `/orders/` esa ilovaga uzatiladi. Kichik reverse proxy so'rovga kirish qoidalarini qo'llaydi, sog'lom ichki xizmatni tanlaydi, kutish muddatini belgilab so'rovni uzatadi va javob oqimini mijozga qaytaradi. Ichki xizmat javobining kechikishi bilan proxy'da limitdan oshish jurnalda alohida hodisa sifatida ko'rinadi.
+**UZ** L4 taqsimlagich transport ulanishi uchun backend tanlaydi. L7 HTTP proxy esa har bir so'rov uchun host yoki yo'lga qarab tanlay oladi. Masalan, `/images/` keshga, `/orders/` esa ilovaga uzatiladi. Kichik reverse proxy so'rovga kirish qoidalarini qo'llaydi, sog'lom ichki xizmatni tanlaydi, kutish muddatini belgilab so'rovni uzatadi va javob oqimini mijozga qaytaradi. Ichki xizmat javobining kechikishi bilan proxy'da limitdan oshish jurnalda alohida hodisa sifatida ko'rinadi. [Go proxy kodi](labs/go-proxy/proxy.go)
 
 ### Sharing capacity fairly / Xizmat sig'imini adolatli taqsimlash
 
@@ -351,11 +351,11 @@ print(urljoin(url, "/guide"))
 
 | Stage / Bosqich | English | O'zbekcha |
 |---|---|---|
-| URL and DNS | The browser splits host, path and query. The resolver supplies candidate addresses. Check DNS records and TTL when the wrong address appears. | Brauzer host, yo'l va parametrlarni ajratadi. Resolver ehtimoliy manzillarni beradi. Manzil kutilmagan bo'lsa, DNS yozuvlari va TTL'ni tekshiring. |
-| Route and link | The host picks a route by destination prefix, typically the most specific match. On Ethernet it finds the next hop's link address using ARP for IPv4 or Neighbor Discovery for IPv6. Routers select the next hop again. | Host manzil prefiksiga mos marshrutni, odatda eng aniq moslikni tanlaydi. Ethernet'da keyingi tugun manzilini IPv4 uchun ARP, IPv6 uchun Neighbor Discovery orqali topadi. Har bir router keyingi tugunni yana tanlaydi. |
-| TCP and TLS | A client port and server port identify the endpoints. TCP establishes the stream. TLS verifies the service identity and negotiates keys. A reused connection can skip this setup. | Mijoz va server portlari ulanish uchlarini belgilaydi. TCP oqimni ochadi. TLS xizmat nomini tekshiradi va kalitlarni kelishadi. Tayyor ulanish qayta ishlatilsa, bu bosqichlar takrorlanmasligi mumkin. |
-| Edge and app | The proxy chooses an upstream and starts a deadline. The app authenticates, authorizes the book lookup, then reads cache or database. Propagate a request ID across these hops. | Proxy ichki xizmatni tanlab, kutish muddatini belgilaydi. Ilova mijozni va uning kitobni o'qish huquqini tekshiradi, keyin kesh yoki bazaga murojaat qiladi. Barcha bo'g'inlarda bir xil so'rov ID'sini uzating. |
-| Return and render | The status and first response bytes reach the browser before the last byte. Parsing HTML can trigger more requests for CSS, scripts and images. The Network waterfall separates these from the original document. | Status va javobning ilk baytlari brauzerga oxirgi baytdan oldin keladi. HTML tahlili CSS, skript va rasmlar uchun yangi so'rovlar boshlashi mumkin. Network vaqt diagrammasi ularni asosiy hujjatdan ajratib ko'rsatadi. |
+| URL and DNS / URL va DNS | The browser splits host, path and query. The resolver supplies candidate addresses. Check DNS records and TTL when the wrong address appears. | Brauzer host, yo'l va parametrlarni ajratadi. Resolver ehtimoliy manzillarni beradi. Manzil kutilmagan bo'lsa, DNS yozuvlari va TTL'ni tekshiring. |
+| Route and link / Marshrut va kanal | The host picks a route by destination prefix, typically the most specific match. On Ethernet it finds the next hop's link address using ARP for IPv4 or Neighbor Discovery for IPv6. Routers select the next hop again. | Host manzil prefiksiga mos marshrutni, odatda eng aniq moslikni tanlaydi. Ethernet'da keyingi tugun manzilini IPv4 uchun ARP, IPv6 uchun Neighbor Discovery orqali topadi. Har bir router keyingi tugunni yana tanlaydi. |
+| TCP and TLS / TCP va TLS | A client port and server port identify the endpoints. TCP establishes the stream. TLS verifies the service identity and negotiates keys. A reused connection can skip this setup. | Mijoz va server portlari ulanish uchlarini belgilaydi. TCP oqimni ochadi. TLS xizmat nomini tekshiradi va kalitlarni kelishadi. Tayyor ulanish qayta ishlatilsa, bu bosqichlar takrorlanmasligi mumkin. |
+| Edge and app / Chegara serveri va ilova | The proxy chooses an upstream and starts a deadline. The app authenticates, authorizes the book lookup, then reads cache or database. Propagate a request ID across these hops. | Proxy ichki xizmatni tanlab, kutish muddatini belgilaydi. Ilova mijozni va uning kitobni o'qish huquqini tekshiradi, keyin kesh yoki bazaga murojaat qiladi. Barcha bo'g'inlarda bir xil so'rov ID'sini uzating. |
+| Return and render / Javob va sahifani ko'rsatish | The status and first response bytes reach the browser before the last byte. Parsing HTML can trigger more requests for CSS, scripts and images. The Network waterfall separates these from the original document. | Status va javobning ilk baytlari brauzerga oxirgi baytdan oldin keladi. HTML tahlili CSS, skript va rasmlar uchun yangi so'rovlar boshlashi mumkin. Network vaqt diagrammasi ularni asosiy hujjatdan ajratib ko'rsatadi. |
 
 ### Tools by question / Savolga qarab vosita tanlash
 
@@ -432,7 +432,7 @@ python3 -m venv .venv
 
 **EN** Both clients should print `salom`. A disconnected client misses broadcasts. For a persistent room, store a sequence number with each message and let returning clients request the gap. With multiple servers, use a shared message feed to reach clients connected to other instances. [Room and client code](labs/request-path/chat.py)
 
-**UZ** Ikkala mijozda ham `salom` chiqadi. Uzilgan mijoz o'sha paytdagi xabarlarni o'tkazib yuboradi. Tarix saqlanishi kerak bo'lsa, har bir xabarni tartib raqami bilan yozing va qayta ulangan mijozga yetishmagan qismini so'rash imkonini bering. Bir nechta serverga o'tganda boshqa nusxadagi mijozlarga ham xabar yetishi uchun umumiy xabar oqimini ishlating.
+**UZ** Ikkala mijozda ham `salom` chiqadi. Uzilgan mijoz o'sha paytdagi xabarlarni o'tkazib yuboradi. Tarix saqlanishi kerak bo'lsa, har bir xabarni tartib raqami bilan yozing va qayta ulangan mijozga yetishmagan qismini so'rash imkonini bering. Bir nechta serverga o'tganda boshqa nusxadagi mijozlarga ham xabar yetishi uchun umumiy xabar oqimini ishlating. [Chat serveri va mijoz kodi](labs/request-path/chat.py)
 
 ### Service boundaries and replay / Xizmatlar chegarasi va takroriy yetkazish
 
@@ -449,7 +449,7 @@ Client                  Checkout :9100                    Stock :9101
 
 **EN** For a real synchronous hop, run the stock and checkout services in separate terminals and call checkout. It queries stock over HTTP, carries a request ID and returns JSON. Stop stock and repeat: checkout now returns 502. The read indicates current availability. An actual reservation would need an atomic inventory update. [Two-service HTTP example](labs/request-path/services.py)
 
-**UZ** Haqiqiy sinxron chaqiruv uchun ombor va buyurtma xizmatlarini alohida terminallarda ishga tushiring, so'ng buyurtma xizmatiga murojaat qiling. U omborga HTTP orqali so'rov ID'sini uzatadi va JSON qaytaradi. Ombor xizmatini to'xtatib takrorlang: endi 502 keladi. Bu o'qish mahsulotning hozir borligini bildiradi. Uni band qilish uchun qoldiqni atomar o'zgartirish kerak.
+**UZ** Haqiqiy sinxron chaqiruv uchun ombor va buyurtma xizmatlarini alohida terminallarda ishga tushiring, so'ng buyurtma xizmatiga murojaat qiling. U omborga HTTP orqali so'rov ID'sini uzatadi va JSON qaytaradi. Ombor xizmatini to'xtatib takrorlang: endi 502 keladi. Bu o'qish mahsulotning hozir borligini bildiradi. Uni band qilish uchun qoldiqni atomar o'zgartirish kerak. [Ikki xizmatning HTTP kodi](labs/request-path/services.py)
 
 ```sh
 # Terminal 1
@@ -479,7 +479,7 @@ python3 labs/request-path/outbox.py
 
 **EN** The demo uses two independent SQLite stores and simulates message delivery in one process. A unique event ID on the receiving side makes the second delivery harmless. To diagnose a delayed receipt, follow one order ID across the request log, pending outbox and receipt store. [Transaction and replay code](labs/request-path/outbox.py)
 
-**UZ** Misol ikkita mustaqil SQLite bazasini ishlatadi va xabar yetkazishni bitta jarayonda modellashtiradi. Qabul qiluvchida hodisa ID'si noyob bo'lgani uchun takroriy yetkazish ikkinchi chek yaratmaydi. Chek kechiksa, bir xil buyurtma ID'sini so'rov jurnali, yuborilmagan hodisalar va cheklar bazasidan qidiring.
+**UZ** Misol ikkita mustaqil SQLite bazasini ishlatadi va xabar yetkazishni bitta jarayonda modellashtiradi. Qabul qiluvchida hodisa ID'si noyob bo'lgani uchun takroriy yetkazish ikkinchi chek yaratmaydi. Chek kechiksa, bir xil buyurtma ID'sini so'rov jurnali, yuborilmagan hodisalar va cheklar bazasidan qidiring. [Tranzaksiya va takroriy yetkazish kodi](labs/request-path/outbox.py)
 
 ### Build a local tunnel / Lokal tunnelni noldan qurish
 
@@ -501,7 +501,7 @@ curl -i http://127.0.0.1:9081/hello
 
 **EN** The expected response is 200 with the body `salom`. The tunnel forwards bytes without interpreting the HTTP path. The reverse proxy in section 14 parses the request and can make routing decisions from it. [Tunnel encoder, decoder and relay](labs/request-path/tunnel.py)
 
-**UZ** Kutilgan javob 200, tanasi esa `salom`. Tunnel HTTP yo'lini tahlil qilmasdan baytlarni uzatadi. 14-bo'limdagi reverse proxy esa so'rovni tahlil qiladi va yo'liga qarab xizmat tanlay oladi.
+**UZ** Kutilgan javob 200, tanasi esa `salom`. Tunnel HTTP yo'lini tahlil qilmasdan baytlarni uzatadi. 14-bo'limdagi reverse proxy esa so'rovni tahlil qiladi va yo'liga qarab xizmat tanlay oladi. [Tunnel kodi](labs/request-path/tunnel.py)
 
 <a id="wrk"></a>
 
